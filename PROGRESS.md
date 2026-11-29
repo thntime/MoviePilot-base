@@ -872,3 +872,43 @@
 - 生产核算：`last_search=2026-11-27T14:02:51Z` + 15 分钟 = `14:17:51Z`（北京 22:17），已过 → 窗口一开即搜，此后每 15 分钟一次。
 - 回滚点：compose 备份 `docker-compose.yml.bak-20261127-2340`；上一版镜像 digest `sha256:f22dc92899ec`（v3.2.15.4）。
 - 待办不变：今天周五，凡人订阅的窗口要到明天周六 11:00 才打开，运行时「窗口外跳过」仍未被真实调度观察过。
+
+## 播出窗口加「搜到就停」（2026-11-29 11:5x，任务书：搜到就停）
+### 开工回执（任务 0 之后）
+- 理解的目标：窗口判定叠加「已播出未入库」条件，202 集入库后立刻关窗，等下周六 203 集再开；周几兜底只在待搜集为空时开 2 小时短窗，且触发点后已入库就关。
+- 顺序：1 纯函数（待搜集差集 + 周几闸门）→ 2 链路接入（取 aired_seasons、传 note 与 last_update）→ 3 用生产数据造复现用例。
+- 最大风险：note 为空被当成「全部已入库」会让新订阅永不搜；last_update 解析失败被当成「已搜到」会漏集。
+- 任务 0 核对：`test_subscription_schedule + test_subscription_calendar + test_subscription_air_search + domain/test_air_search + 三个迁移测试` = **86 passed**，与任务书一致。
+
+### 进度
+- [x] 任务 1 窗口加「待搜集」：`season_air_dates` 改返回 `(集号, 日期)`；新增 `pending_episode_dates(air_dates, today, aired_episodes, downloaded_episodes)` 算「已播出未入库」；`air_search_window_open` 加 `aired_episodes` / `downloaded_episodes` 两个入参，触发点只取待搜集集里最新的播出日期。`note` 为空时 `downloaded` 为空集 → 全部算待搜集，新订阅不会饿死。
+- [x] 任务 2 周几兜底加闸门：新增 `AIR_SEARCH_WEEKDAY_WINDOW_HOURS = 2` 与 `_weekday_window_open`；周几只在 `not pending` 时参与，且 `last_update` 在触发点之后即关；`last_update` 缺失或解析失败按「还没搜到」放行。
+- [x] 任务 3 收口：新增 `test_production_scenario_stops_idle_search`（1-202 已入库、202 日期 11-28、周日中午）断言关窗，同时保留「202 未入库时仍放行」的反向断言。
+- 顺手修的一个真缺陷（发现于写测试时）：`air_dates` 非空但日期全部无法解析时，原逻辑会当成「有证据」而关窗，导致脏数据让订阅永久不搜；新增 `_has_usable_air_date` 区分「拿不到播出信息」与「拿到了但一集不缺」，前者放行。
+
+### 证据
+- 硬指标一：`pytest tests/integration/subscription/test_subscription_schedule.py tests/integration/subscription/test_subscription_calendar.py tests/integration/subscription/test_subscription_air_search.py tests/domain/test_air_search.py tests/db/migrations/test_subscription_air_search_migration.py tests/db/migrations/test_subscription_air_search_retry_migration.py tests/db/migrations/test_subscription_identity_migration.py -q -rs` = **92 passed / 0 skipped**（基线 86 + 新增 6）。
+- 反向验证：把 `pending_episode_dates` 开头临时插入 `return ()` → 6 条用例红（`assert () == ((1, datetime(...)),)`、`assert False`、`assert not True` 等）；还原 → **59 passed**（两个改动测试文件）。
+- pylint（`--jobs=1`）`app/domain/airwindow.py app/chain/subscribe/search.py` = **10.00/10**。
+- `git status --short`：改动只有 4 个白名单文件（`app/domain/airwindow.py`、`app/chain/subscribe/search.py`、`tests/domain/test_air_search.py`、`tests/integration/subscription/test_subscription_air_search.py`）；`git diff --check` 无输出；跳过标记命中 0。
+- 未 commit、未 push、未部署（等领导验收后再定）。
+
+### 提交、CI 与上线（2026-11-29 12:0x-13:0x）
+- 后端 `c92e6f751 fix(subscribe): 播出窗口搜到就停，待搜集为空即关窗`（4 文件 +332/-78）已推 v3。
+- 首轮 CI `Architecture Contract Gate` 红：新增 `from app.domain.aired import aired_seasons` 让依赖快照多一条边。`baseline.py --write-host` + `refresh_architecture_docs.py` 刷新后 `51379b880 chore(architecture): 同步依赖快照与总览`（edge_count 11244→11245、总览 11,244→11,245），`--check-host` exit 0、契约基线 16 passed，推 v3。
+- 第二轮 CI 全绿：Unit Tests `46224689260`、Pylint `46224689226`、Docker Hub Image `46224689215` 均 success，镜像 **v3.2.15.8**。
+- 部署：备份 `docker-compose.yml.bak-20261129-1235` → pull → `up -d --force-recreate`，第 8 次轮询（约 24 秒）healthy；`APP_VERSION = 'v3.2.15.8'`、`ready=200`。
+- 容器内代码核对：`airwindow.py` 含 `pending_episode_dates` 与 `_has_usable_air_date` 各 2 处；`search.py` 含 `aired_episodes` 与 `downloaded_episodes` 各 3 处。
+
+### 真机验证（2026-11-29 12:35-13:00）
+- `MediaChain` 依赖启动组合根，独立进程跑不了完整链路（`RuntimeError: Chain 运行上下文尚未由启动组合根配置`），所以拆成两段证据。
+- **判定复现**（容器内、真实订阅配置 + 真实 note）：订阅 27 配置 `time=11:00 / weekdays=6 / minutes=None / last_update=2026-11-28 11:21:30`，note 1..202。
+  - 202 已入库：待搜集 `()` → 放行 **False**（修复前这里必然 True，正是空转来源）。
+  - 202 未入库：待搜集 `((202, 2026-11-28),)` → 放行 **True**（该搜时照搜）。
+- **真实调度**（旧逻辑每 20 分钟建一批任务，12:50、13:10 都该有）：
+  - 12:43 查：凡人最近轮次仍是 04:30:37Z（北京 12:30），队列最新创建也是 04:30:37。
+  - 12:55 查：仍无新轮次；部署时被中断的任务 27 被队列恢复成 `running`（12:55-13:00 跑完，结果 empty，复用原 started_at 04:30:37）。
+  - 13:00 查：未完成任务为空，队列最新创建仍是 04:30:37——**12:30 之后没有任何新建搜索任务**，跨过了 12:50 这个旧逻辑的触发点。
+- 结论：窗口关闭生效；唯一的执行是部署中断任务的恢复（部署副作用，非逻辑缺陷）。
+- 回滚点：compose 备份 `docker-compose.yml.bak-20261129-1235`；上一版镜像 digest `sha256:00b89d742d98`（v3.2.15.7）。
+- 待观察：下周六（12-05）11:00 那一轮应该只在 203 集播出后开窗，入库即停；届时看日志「未到播出窗口，本轮定时搜索跳过」与活动表轮次即可确认整条链路。

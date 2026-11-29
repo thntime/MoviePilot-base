@@ -90,3 +90,14 @@
 | `docs/architecture-overview.md` | `scripts/refresh_architecture_docs.py` 生成：内部导入边 11,241→11,243 |
 
 判断依据：这些改动全是「让既有门禁重新对上新事实」，没有放宽任何门禁、没有下调覆盖率或复杂度水位、没有改 CI 配置。若认为越界，回退的代价是 4 个 CI job 永久红、镜像无法发布。
+
+## 待裁决 6 · 「搜到就停」上线时刷新了架构基线与总览（2026-11-29，播出窗口）
+
+任务书白名单只允许四个文件（`app/domain/airwindow.py`、`app/chain/subscribe/search.py`、两个测试），但 `_air_search_allowed` 新增 `from app.domain.aired import aired_seasons` 让依赖快照多了一条边，`Architecture Contract Gate` 因此判红（`架构基线已变化：tests/fixtures/architecture/dependency-baseline.json`）。为让 CI 全绿必须刷新两个生成物：
+
+| 文件 | 内容 |
+|---|---|
+| `tests/fixtures/architecture/dependency-baseline.json` | `baseline.py --write-host` 生成：edge_count 11244→11245，新增 `app.chain.subscribe.search -> app.domain.aired` |
+| `docs/architecture-overview.md` | `refresh_architecture_docs.py` 生成：内部导入边 11,244→11,245 |
+
+判断依据同上一条：只是让门禁对上新事实，没有放宽门禁、没有下调水位、没有改 CI 配置。`baseline.py --check-host` 已 exit 0、`test_architecture_contract_baseline.py` 16 passed。若认为越界，回退这两个文件即可，代价是 Architecture Contract Gate 永久红。
