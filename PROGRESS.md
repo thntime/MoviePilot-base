@@ -946,3 +946,8 @@
 - release run 46344767807 全绿：prepare、build-android、build-ios、build-harmony、publish-release 均 success。
 - 发布 v2.0.16：arm64-v8a APK 93.8MB、universal APK 145.8MB、unsigned IPA 49.8MB、unsigned HAP 71.6MB、SHA256SUMS；APK 内含 MoviePilot/thntime 证书标识且不含 Android Debug，确认用自有证书签名。
 - 本地备份：C:\\Users\\m1375\\.android\\moviepilot-release.jks 与 moviepilot-release.env（密码不在仓库内）。
+### 第 4 轮：上游再次更新（2026-11-30 17:15）
+- 后端合并 4 个提交（SMB 同分享覆盖移动、TrimeMedia 图片鉴权、架构基线记录），2 处生成物冲突按清单取上游后重新生成；本地架构契约测试 17 failed 均为 Windows GBK 解码与测试隔离的环境问题（CI Unit Tests success）。
+- 后端自动 bump 到 v3.2.17.1，Docker Hub run success，release v3.2.17.1 已发；生产已部署（旧 v3.2.17.0 → 新 v3.2.17.1，healthy，Traceback 0，compose 备份 docker-compose.yml.bak-20261130-1712）。
+- App 合并 9 个提交（分两批），SSOT 校验通过；Wiki 合并 1 个提交。
+- 九仓库 behind 合计 0；前端 release v3.2.17.0/v3.2.17.1 均在。
