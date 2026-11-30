@@ -931,3 +931,8 @@
 - 前端：release v3.2.17.0 与 v3.2.17.1 均已发；build.yml 两段式实测通过（推送 916c569c → 自动 bump 提交 054bdc48 → 发布 3.2.17.1）。
 - App：v2 合并并推 tag v2.0.16；release 缺 Android 签名密钥失败，SYNC_TOKEN 未配置，两件都记在 BLOCKED。
 - 遗留：App 版本仍是三段（iOS 约束），前后端小版本各自递增会漂移，两件待裁决。
+### 第 2 轮复核（2026-11-30 10:55）
+- 九个仓库 behind 仍全 0；生产容器 v3.2.17.0、healthy；App release 仍因缺 Android 签名密钥失败。
+- App 合并后 	ools/sync-all.py --check 报 plugin-shell manifest 漂移，已跑 sync-all 生成三端清单并推送（43724eb），复查「SSOT 同步校验全部通过」；tag v2.0.16 已 force 指到该提交。
+- 三个改动的 workflow（后端 docker-hub、前端 build、App sync-upstream）用 yaml.safe_load 校验语法通过。
+- 仍阻塞四项：Android 签名密钥、SYNC_TOKEN、App 四段版本与 iOS 三段约束、前后端小版本漂移（见 BLOCKED.md）。
