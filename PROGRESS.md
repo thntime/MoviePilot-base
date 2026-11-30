@@ -912,3 +912,22 @@
 - 结论：窗口关闭生效；唯一的执行是部署中断任务的恢复（部署副作用，非逻辑缺陷）。
 - 回滚点：compose 备份 `docker-compose.yml.bak-20261129-1235`；上一版镜像 digest `sha256:00b89d742d98`（v3.2.15.7）。
 - 待观察：下周六（12-05）11:00 那一轮应该只在 203 集播出后开窗，入库即停；届时看日志「未到播出窗口，本轮定时搜索跳过」与活动表轮次即可确认整条链路。
+
+## 九仓库同步与版本号（2026-11-30，任务书：九仓库按 a.b.c.n 更新）
+### 开工回执（任务 0 之后）
+- 目标：9 个子模块跟上上游；后端、前端、App 三处版本号 a.b.c.n；后端 3.2.17.0 上线。
+- 顺序：前端合并并发 v3.2.17.0 → 后端合并+脚本+发 3.2.17.0+部署 → App 合并并发 v2.0.16.0 → Plugins/Wiki 触发同步。
+- 最大风险：前端 SubscribeActivityDialog 被上游按日视图重构，搬回网盘分享列与详情重试按钮时可能丢定制。
+- 任务 0 核对：与任务书一致（后端 35、前端 11、App 31、Plugins 3、Wiki 1，其余 0）。
+### 进度（2026-11-30 10:45）
+- [x] 前端：合并上游 11 提交，解 SubscribeActivityDialog.vue 2 处冲突（网盘分享列按上游按日视图重接，四个锚点都在）；package.json 3.2.17.0；release v3.2.17.0 已发（dist.zip 42MB）；build.yml 两段式 + scripts/bump-version.mjs + 4 条单测已推，typecheck/lint/vitest 绿。
+- [x] 后端：合并上游 35 提交，6 处冲突两边都留；version.py v3.2.17；scripts/bump_version.py + 5 条单测；docker-hub.yml 调用脚本；架构基线重生成；docs 刷新后 test.yml success；docker-hub success；镜像 v3.2.17.0 已发；生产已部署（容器内 v3.2.17.0，healthy，日志无 Traceback）。
+- [x] App：v2 合并上游 32 提交（无冲突）并推送，tag v2.0.16 已推；release 因缺 Android 签名密钥失败（见 BLOCKED）。
+- [x] Plugins：本地合并上游 3 提交并推 main；Wiki：合并 1 提交并推 main；九个仓库 behind 全 0。
+- 证据：后端 activity 19 passed、订阅套件 1008 passed/1 failed（WinError 1314 符号链接，预存环境问题）、架构 109 passed、棘轮全通过、pylint 10.00/10；前端 63+37+4 测试通过、typecheck/lint/build 绿。
+### 收尾状态（2026-11-30 10:52）
+- 九个仓库 behind 合计 0（后端、前端、App、Plugins、Wiki 均已合并；其余四个原本已跟上）。
+- 后端：镜像 v3.2.17.0 已发，release v3.2.17.0 存在，Unit Tests 与 Pylint 均 success；生产容器 v3.2.17.0、healthy、日志无 Traceback（部署前 v3.2.15.8，compose 备份 docker-compose.yml.bak-20261130-1040）。
+- 前端：release v3.2.17.0 与 v3.2.17.1 均已发；build.yml 两段式实测通过（推送 916c569c → 自动 bump 提交 054bdc48 → 发布 3.2.17.1）。
+- App：v2 合并并推 tag v2.0.16；release 缺 Android 签名密钥失败，SYNC_TOKEN 未配置，两件都记在 BLOCKED。
+- 遗留：App 版本仍是三段（iOS 约束），前后端小版本各自递增会漂移，两件待裁决。

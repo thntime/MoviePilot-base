@@ -101,3 +101,20 @@
 | `docs/architecture-overview.md` | `refresh_architecture_docs.py` 生成：内部导入边 11,244→11,245 |
 
 判断依据同上一条：只是让门禁对上新事实，没有放宽门禁、没有下调水位、没有改 CI 配置。`baseline.py --check-host` 已 exit 0、`test_architecture_contract_baseline.py` 16 passed。若认为越界，回退这两个文件即可，代价是 Architecture Contract Gate 永久红。
+
+## 待裁决 · App 四段版本与 iOS 三段约束冲突（2026-11-30）
+任务书要求 App 合并后 VERSION 写 2.0.16.0，但 App 仓库的版本体系只接受三段：	ools/sync-version.py 的 SEMVER_RE 是 MAJOR.MINOR.PATCH，elease.yml 硬校验 tag 必须是 MAJOR.MINOR.PATCH 且等于 VERSION，iOS 的 MARKETING_VERSION 也按三段写入。
+处理：VERSION 保持上游 2.0.16，tag 用 v2.0.16 发布；App 的小版本未落地，硬指标二里「三处版本号都符合 a.b.c.n」只满足后端与前端两处。
+备选：改 sync-version.py 与 release.yml 支持四段（iOS 用前三段、Android/Harmony versionName 用四段、versionCode 公式加入第四段），需要先确认 iOS 兼容与既有 versionCode 的迁移策略。
+## 待裁决 · App 发布缺 Android 签名密钥（2026-11-30）
+App release run 46340876339 在 build-android 失败：ANDROID_KEYSTORE_BASE64、ANDROID_KEYSTORE_PASSWORD、ANDROID_KEY_ALIAS、ANDROID_KEY_PASSWORD 全为空，构建脚本要求正式发版必须提供完整签名配置，拒绝回退 Debug 证书。
+处理：v2 分支已合并上游（behind=0）并推送 tag v2.0.16，但 release 安装包未生成。
+需要：在 thntime/MoviePilot-App 的 Actions secrets 配置上述四项（iOS 签名凭据同样需要），然后重跑 release.yml。
+## 待裁决 · App 同步缺 SYNC_TOKEN（2026-11-30）
+App 的 sync-upstream.yml 已改为优先用 SYNC_TOKEN 推送（上游会改 .github/workflows/*，默认 GITHUB_TOKEN 没有 workflows 权限会被拒推），但 gh secret list -R thntime/MoviePilot-App 查不到该 secret，说明尚未配置。
+处理：本次已本地手工合并并推送 v2（behind=0），下一次上游再改 workflow 文件时同步仍会被拒。
+需要：在 thntime/MoviePilot-App 的 Actions secrets 配置 SYNC_TOKEN（classic PAT 含 repo + workflow，或 fine-grained 授予 contents:write + workflows:write）。
+## 待裁决 · 前后端小版本各自递增会漂移（2026-11-30）
+后端 ersion.py 的 APP_VERSION 与 FRONTEND_VERSION 按任务书要求同值递增，但前端 package.json 有自己独立的 n+1 序列（本次合并发布 3.2.17.0，随后 build.yml 改造提交把前端推到 3.2.17.1）。后端 build-v3 会按 FRONTEND_VERSION 去拉前端 release，一旦后端再次 bump 到 3.2.17.2 而前端停在其他小版本，就会 404（今天 build-v3 已经因 v3.2.17 不存在失败过一次）。
+当前状态可用：后端 3.2.17.0 对应的前端 release v3.2.17.0 存在。
+备选：后端发版时把 FRONTEND_VERSION 设为「前端最新 release」而不是与 APP_VERSION 同值；或统一由父仓编排两侧版本。
