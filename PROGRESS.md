@@ -936,3 +936,8 @@
 - App 合并后 	ools/sync-all.py --check 报 plugin-shell manifest 漂移，已跑 sync-all 生成三端清单并推送（43724eb），复查「SSOT 同步校验全部通过」；tag v2.0.16 已 force 指到该提交。
 - 三个改动的 workflow（后端 docker-hub、前端 build、App sync-upstream）用 yaml.safe_load 校验语法通过。
 - 仍阻塞四项：Android 签名密钥、SYNC_TOKEN、App 四段版本与 iOS 三段约束、前后端小版本漂移（见 BLOCKED.md）。
+### 第 3 轮：App SSOT 换行修复（2026-11-30 11:05）
+- 现象：tag v2.0.16 触发的 release 在 prepare 步骤失败，sync-all.py --check 报 shared/plugin-shell/manifest.json 未同步；本地复查却通过。
+- 根因：Windows 检出把 plugin-shell 资源转成 CRLF，manifest 的 sha256 按工作区字节算；Linux CI 用 LF 得到不同哈希。用 git cat-file 对比 blob 字节可复现。
+- 修复：.gitattributes 对 shared 与三端 plugin-shell 目录加 -text，重建工作区文件（CRLF 计数 0），重新生成三端 manifest；用 git blob 校验 5 个文件哈希全部一致。
+- 结果：release run 46343730046 的 prepare 已 success；build-android 仍因缺签名密钥失败（BLOCKED），build-harmony success。
