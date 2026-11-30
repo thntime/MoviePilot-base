@@ -941,3 +941,8 @@
 - 根因：Windows 检出把 plugin-shell 资源转成 CRLF，manifest 的 sha256 按工作区字节算；Linux CI 用 LF 得到不同哈希。用 git cat-file 对比 blob 字节可复现。
 - 修复：.gitattributes 对 shared 与三端 plugin-shell 目录加 -text，重建工作区文件（CRLF 计数 0），重新生成三端 manifest；用 git blob 校验 5 个文件哈希全部一致。
 - 结果：release run 46343730046 的 prepare 已 success；build-android 仍因缺签名密钥失败（BLOCKED），build-harmony success。
+### App 签名配置与发布（2026-11-30 11:20）
+- 生成 JKS keystore（alias moviepilot，RSA 2048，有效期 36500 天，SHA-256 指纹 AA:1C:17:A2:9D:5B:5B:71:54:C7:5E:4F:AD:57:2E:4B:67:A5:9A:3E:B3:5B:79:F3:4E:25:8D:F9:F9:D2:35:5A），配置 ANDROID_KEYSTORE_BASE64/PASSWORD/KEY_ALIAS/KEY_PASSWORD 四个 secrets。
+- release run 46344767807 全绿：prepare、build-android、build-ios、build-harmony、publish-release 均 success。
+- 发布 v2.0.16：arm64-v8a APK 93.8MB、universal APK 145.8MB、unsigned IPA 49.8MB、unsigned HAP 71.6MB、SHA256SUMS；APK 内含 MoviePilot/thntime 证书标识且不含 Android Debug，确认用自有证书签名。
+- 本地备份：C:\\Users\\m1375\\.android\\moviepilot-release.jks 与 moviepilot-release.env（密码不在仓库内）。

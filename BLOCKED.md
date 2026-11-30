@@ -110,6 +110,7 @@
 App release run 46340876339 在 build-android 失败：ANDROID_KEYSTORE_BASE64、ANDROID_KEYSTORE_PASSWORD、ANDROID_KEY_ALIAS、ANDROID_KEY_PASSWORD 全为空，构建脚本要求正式发版必须提供完整签名配置，拒绝回退 Debug 证书。
 处理：v2 分支已合并上游（behind=0）并推送 tag v2.0.16，但 release 安装包未生成。
 需要：在 thntime/MoviePilot-App 的 Actions secrets 配置上述四项（iOS 签名凭据同样需要），然后重跑 release.yml。
+已解决（2026-11-30 11:20）：已生成 keystore 并配置 ANDROID_KEYSTORE_BASE64/PASSWORD/KEY_ALIAS/KEY_PASSWORD 四个 secret，release run 46344767807 三端全部 success，发布 v2.0.16（两个 APK、unsigned IPA、unsigned HAP）；APK 内证书为 CN=MoviePilot/OU=Personal/O=thntime，不含 Android Debug 标识。keystore 与密码由用户自行备份。
 ## 待裁决 · App 同步缺 SYNC_TOKEN（2026-11-30）
 App 的 sync-upstream.yml 已改为优先用 SYNC_TOKEN 推送（上游会改 .github/workflows/*，默认 GITHUB_TOKEN 没有 workflows 权限会被拒推），但 gh secret list -R thntime/MoviePilot-App 查不到该 secret，说明尚未配置。
 处理：本次已本地手工合并并推送 v2（behind=0），下一次上游再改 workflow 文件时同步仍会被拒。
