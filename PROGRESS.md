@@ -77,5 +77,26 @@ MoviePilot-Resources   behind=0 ahead=7
 
 领导已选择「先启用 GitHub Actions，等 CI 出镜像」，待其操作完成后触发构建。
 
+## 上线前准备已完成（12-03 14:52）
+
+不依赖镜像的那部分先做了，镜像一出来就能直接 pull：
+
+- compose 备份：`/data/movie-pilot/docker-compose.yml.bak-202612031452`
+- 旧镜像回滚点：`/root/moviepilot-v3.rollback` → `sha256:eaacecbf26ffa4230be7ab21d07e20503fc0d04a80f73d5a3c45ca13f8a27b36`
+
+## 第四轮复核（12-03 14:55）
+
+Actions 仍全部 422（MoviePilot 的 sync-upstream 与 docker-hub、MoviePilot-App 的 sync-upstream 都试了）。已把 API 层面能查的全查完，结论是禁用发生在 API 看不到的层级：
+
+- `actions/permissions` → `enabled: true`、`allowed_actions: all`
+- `actions/permissions/selected-actions` → 「All actions and workflows are allowed」
+- 仓库 → `archived=false`、`disabled=false`、`visibility=public`、`fork=true`（parent 是 jxxghp/MoviePilot）
+- 15 个 workflow → 全部 `state=active`
+- 账号 → free plan，public 仓库 Actions 无配额限制
+- 无 GitHub 通知
+
+下一步只能靠人工在网页处理，见「下一步」第 1 条。
+
+
 
 
