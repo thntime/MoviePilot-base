@@ -33,7 +33,24 @@
 - 对照：`thntime/MoviePilot-Frontend` 与 `thntime/MoviePilot-Plugins` 的 `sync-upstream` 手动触发都成功（behind=0 跳过，conclusion=success），说明不是账号级全禁。
 - 时间线：MoviePilot 最后一次运行是 11-30 13:54Z，App 最后一次是 12-01 08:52Z，之后两个仓库零运行；本次推送（后端 03:39Z、App 02:03Z）也没触发任何 workflow。这就是「后端停摆 62 小时」的真正原因，不是 schedule 延迟。
 - 影响：`docker-hub.yml` 无法构建 v3.3.0 镜像，因此**生产上线无法执行**——没有新镜像可 `docker compose pull`。
-- 需要人工：到 GitHub 仓库 Settings → Actions → General 检查并重新启用这两个仓库的 Actions。
+- 已尝试且无效的 API 手段：`gh workflow enable docker-hub.yml`（返回成功但不改变结果）、`PUT /repos/thntime/MoviePilot/actions/permissions -F enabled=true`（返回成功，再查仍是 `enabled:true`，dispatch 仍 422）。说明这个禁用状态不在 `actions/permissions` 这层设置上。
+- 已排除：GitHub 服务状态 All Systems Operational；账号 plan=free（public 仓库 Actions 免费无配额）；两个仓库 `archived=false`、`disabled=false`、`private=false`；全部 workflow `state=active`；无相关 GitHub 通知。
+- 本机也没有替代路径：没有安装 Docker，也没有 Docker Hub 凭据，无法在本地构建镜像推上去。
+- 需要人工：到 GitHub 仓库 Settings → Actions → General 检查并重新启用这两个仓库的 Actions（API 已确认改不动，只能在网页上处理）。
+
+## 五之二、第二个外部阻塞：VPN 断开
+
+12-03 12:00 起 `192.168.3.31:22` 连接超时（09:19 时还通）。即使镜像构建出来，也要等 VPN 恢复才能上线。
+
+## 五之三、生产上线待执行的命令（条件满足后照此做）
+
+前置：Actions 已启用且 `docker-hub.yml` 构建成功，VPN 已连。
+
+1. 备份：`cd /data/movie-pilot`，把 `docker-compose.yml` 复制成 `.bak-$(date +%Y%m%d%H%M)`，把 `docker inspect moviepilot-v3 --format '{{.Image}}'` 记进 `/root/moviepilot-v3.rollback`。
+2. 升级：`docker compose pull`、`docker compose up -d`。
+3. 验收：`docker ps` 里 moviepilot-v3 为 Up；`docker exec moviepilot-v3 cat /app/app/common/__version__.py` 的 `APP_VERSION` 为 3.3.0 开头；`curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3200` 为 200（注意生产 NGINX 端口是 **3200**，任务书写的 3000 不对）；`docker logs --tail 100 moviepilot-v3` 无 Traceback；打开网盘页能列出一个平台的文件。
+4. 回滚：用备份 compose 或 `/root/moviepilot-v3.rollback` 里的旧 digest 重新 `up -d`。
+
 
 ## 六、后端全量测试的判定
 

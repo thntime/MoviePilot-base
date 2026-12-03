@@ -26,6 +26,15 @@
 
 ## 下一步（等外部条件）
 
-1. 人工在 GitHub 打开 `thntime/MoviePilot` 与 `thntime/MoviePilot-App` 的 Actions 开关。
-2. 启用后跑 `gh workflow run docker-hub.yml --repo thntime/MoviePilot` 构建 v3.3.0 镜像。
-3. 镜像出来后按 BLOCKED 里的上线步骤做生产验证。
+1. 人工在 GitHub 打开 `thntime/MoviePilot` 与 `thntime/MoviePilot-App` 的 Actions 开关。API 层已试过 `gh workflow enable` 与 `PUT actions/permissions`，都改不动这个禁用状态。
+2. 连回 VPN（12-03 12:00 起 192.168.3.31:22 超时）。
+3. 两项恢复后：跑 `gh workflow run docker-hub.yml --repo thntime/MoviePilot` 构建 v3.3.0 镜像，然后按 BLOCKED.md「五之三」的上线命令做生产验证（生产 NGINX 端口是 3200，不是任务书写的 3000）。
+
+## 第二轮复核（12-03 12:05）
+
+- 四仓 behind 仍为 0，代码层面无回退。
+- MoviePilot 与 MoviePilot-App 的 dispatch 仍返回 422；`gh workflow enable` 与 `PUT /actions/permissions` 均返回成功但状态不变。
+- 已排除：GitHub 服务故障（状态页正常）、账号配额（free + public 无限制）、仓库 archived/disabled、workflow state（全部 active）、无 GitHub 通知。
+- VPN 仍断开，`192.168.3.31:22` 超时。
+- 本机无 Docker、无 Docker Hub 凭据，无法本地构建镜像替代 CI。
+
