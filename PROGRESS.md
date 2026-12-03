@@ -143,6 +143,38 @@ Dockerfile 的 `prepare_plugins` 与 `prepare_resources` 两个阶段会自己�
 
 改回任务书原本的 CI 路径（推 Docker Hub `latest` + 建 Release），服务器上的本地构建留作备选、不参与上线。上线命令回到原方案：`docker compose pull && docker compose up -d`，compose 不用改 `pull_policy`。
 
+## 上线完成（12-03 15:52）
+
+CI 构建与上线全部跑通：
+
+- `Docker Hub Image` 运行 `completed success`（version + build 两个 job 都成功）
+- Release **v3.3.0.0** 已创建（`2026-12-03T07:48:33Z`）
+- 生产 `docker compose pull` 拉到新镜像，`up -d` 重建容器
+
+上线后实测：
+
+```
+容器        moviepilot-v3  Up About a minute (healthy)
+镜像        sha256:fd37305ed31c8abb90035aba8db063ca32c66a0ed7194126d17f4f377437e407
+后端版本    APP_VERSION = 'v3.3.0.0'
+前端版本    FRONTEND_VERSION = 'v3.3.0.0'
+本机 Web    HTTP 200
+外部 Web    http://thntime.fun:3200  HTTP 200，40727 字节
+日志        最近 200 行 traceback/critical 计数 0
+网盘适配器  baidu/c139/guangya/pan115/pan123/quark/tianyi/uc/xunlei 全部就位
+网盘 API    /api/v1/netdisk/accounts 与 /platforms 返回 401（端点在线，需认证）
+```
+
+对比上线前基线：`APP_VERSION` 从 `v3.2.17.1` 变为 `v3.3.0.0`，镜像 ID 从 `eaacecbf26ff` 变为 `fd37305ed31c`，其余指标（healthy、Web 200、日志干净）保持。
+
+回滚点仍在：`/root/moviepilot-v3.rollback` → `sha256:eaacecbf26ff...`，compose 备份 `docker-compose.yml.bak-202612031452`。
+
+## 定时链路验证（12-03 15:56）
+
+- `thntime/MoviePilot` 的 `sync-upstream` 手动触发 **success**（behind=0 跳过），说明 Actions 恢复后同步链路可用
+- `thntime/MoviePilot-App` 的 Actions **仍禁用**（领导只启用了 MoviePilot），该仓 sync-upstream 停在 12-01 的失败记录，需要单独启用
+
+
 
 
 
