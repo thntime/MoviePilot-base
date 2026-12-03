@@ -97,6 +97,22 @@ Actions 仍全部 422（MoviePilot 的 sync-upstream 与 docker-hub、MoviePilot
 
 下一步只能靠人工在网页处理，见「下一步」第 1 条。
 
+## 生产基线快照（12-03 15:05，上线前对照用）
+
+```
+容器        moviepilot-v3  Up 2 days (healthy)
+后端版本    APP_VERSION = 'v3.2.17.1'
+前端版本    FRONTEND_VERSION = 'v3.2.17.1'
+镜像        thntime/moviepilot-v3:latest  eaacecbf26ff  （2 天前构建）
+磁盘        /dev/nvme0n1p1  954G 用 33G  余 922G
+日志        最近 300 行里 traceback/critical 计数 0
+```
+
+上线后要对比：`APP_VERSION` 应变成 3.3.0 开头，镜像 ID 变化，日志仍无 traceback，网盘页可用。
+
+Actions 第五、第六轮探测仍是 422。等领导在网页启用，或改走 BLOCKED「五之四」的本地构建。
+
+
 
 
 
