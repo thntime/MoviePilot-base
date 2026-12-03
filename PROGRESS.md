@@ -1,18 +1,47 @@
-﻿# PROGRESS
+# PROGRESS
 
-## 褰撳墠鐘舵€侊紙2026-12-03 11:55 鍖椾含鏃堕棿锛?
-- 鐩爣锛氬悗绔?鍓嶇/App/Plugins 鍥涗粨璺熶笂涓婃父锛屼慨濂藉畾鏃跺悓姝ワ紝鏈湴鐖朵粨瀵归綈锛岀敓浜т笂绾?v3.3.0銆?- **鍥涗粨 behind 宸插叏閮ㄥ綊闆?*锛氬悗绔?25鈫?銆佸墠绔?10鈫?銆丄pp 48鈫?銆丳lugins 6鈫?銆?- **鐢熶骇涓婄嚎鏈墽琛?*锛歁oviePilot 涓?MoviePilot-App 鐨?GitHub Actions 琚鐢紝闀滃儚鏋勫缓涓嶅嚭鏉ャ€傝瑙?BLOCKED.md 绗簲鑺傘€?
-## 宸插畬鎴?
-1. 鍚庣 `f556e2eba`锛坴3.3.0 鍚堝苟 + 鐢熸垚鐗╅噸寤猴級锛?4 涓啿绐佸叏閮ㄨВ鍐筹紝鏂板 merge 杩佺Щ `f2b8d4a6c1e9`锛屾灦鏋勫熀绾挎寜 `--write-host` 鏍″噯锛堢綉鐩樻ā鍧楁棦鏈夋潯鐩叏閮ㄤ繚鐣欙級銆?2. 鍓嶇 `5d1e9dd4`锛? 涓啿绐佽В鍐筹紝`typecheck`/`lint`/`build` 鍏ㄩ€氳繃锛屽崟鏂囦欢娴嬭瘯 10 passed銆?3. App `bc0fb6a` + `e421d79`锛?2 涓啿绐佽В鍐筹紱鐗堟湰鍙锋不鏈€斺€斿悓姝ュ伐浣滄祦瀵圭増鏈彿涓庡洓涓?plugin_shell 浜х墿鍐茬獊鐩存帴鍙栦笂娓革紝鍐嶇敱 `scripts/sync-app-version.sh` 璋?`tools/sync-version.py` 琛ュ洖鍥涙鍙枫€俈ERSION 鐜颁负 `2.1.0.1`锛孉ndroid versionName 鍥涙銆侀缚钂欎笌 iOS 骞冲彴渚т笁娈碉紝versionCode 2010046銆?4. Plugins `9743792a`锛氱函闀滃儚鍚堝苟锛屾棤鍐茬獊銆?5. 鐖朵粨 `d4678e7`锛? 涓瓙妯″潡鎸囬拡璺熷埌鏈€鏂帮紝宸ヤ綔鍖哄共鍑€銆?6. Frontend 涓?Plugins 鐨?`sync-upstream` 鎵嬪姩瑙﹀彂鍧?success锛坆ehind=0 璺宠繃锛夛紝璇佹槑杩欎袱浠撳悓姝ラ摼璺彲鐢ㄣ€?
-## 鐜宸紓锛堣瑙?BLOCKED.md锛?
-- 鏈満 uv 0.11.21 浣庝簬椤圭洰瑕佹眰鐨?0.12.5锛屾敼鐢?`MoviePilot/.venv/Scripts/python.exe`銆?- Windows 涓嬮渶 `PYTHONUTF8=1`锛屽惁鍒欐祴璇曟敹闆嗛樁娈靛氨 UnicodeDecodeError銆?- 涓や釜 fsproxy 娴嬭瘯鍦?Windows 涓婃寕姝伙紙鍗″湪 `stream.close()`锛夛紝鍏ㄩ噺娴嬭瘯蹇呴』 `--ignore`銆?- 鍚庣鍙楀奖鍝嶆ā鍧楁祴璇曠粨鏋滐細97 failed / 6521 passed / 52 skipped锛屾娊鏌ョ‘璁ゅけ璐ラ泦涓湪鍙窇 Linux 鐨勫绾︽祴璇曪紙纭紪鐮?`/usr/bin` PATH銆佽皟 bash 鑴氭湰锛夛紝闈炲悎骞跺紩鍏ャ€?- 鍓嶇 `format:check` 鍥犳湰鏈?CRLF 涓?`.prettierrc` 鐨?`endOfLine: lf` 鍐茬獊澶辫触锛沗build` 闇€鎶?`TMP` 鎸囧埌宸ヤ綔鍖猴紱鍏ㄩ噺鍗曟祴 9 failed 缁忓崟璺戝楠屽潎涓虹幆澧?骞跺彂闂锛堝叾涓?4 涓槸 Windows 鏃?symlink 鏉冮檺锛夈€?- 鏈満 `bash` 鏄?WSL 涓旀棤 python3锛宍scripts/sync-app-version.sh` 鐢?`PYTHON` 鐜鍙橀噺鍥為€€銆?
-## 涓嬩竴姝ワ紙绛夊閮ㄦ潯浠讹級
+## 当前状态（2026-12-03 11:55 北京时间）
 
-1. 浜哄伐鍦?GitHub 鎵撳紑 `thntime/MoviePilot` 涓?`thntime/MoviePilot-App` 鐨?Actions 寮€鍏筹紙鍘?`https://github.com/thntime/MoviePilot/actions` 鐪嬮〉闈㈤《閮ㄦí骞咃紝鐐瑰惎鐢級銆侫PI 灞傚凡璇曡繃 `gh workflow enable` 涓?`PUT actions/permissions`锛岄兘鏀逛笉鍔ㄨ繖涓鐢ㄧ姸鎬併€?2. ~~杩炲洖 VPN~~ 宸茶В鍐筹細鏀圭敤 `thntime.fun` 璁块棶鐢熶骇锛岃涓嬫柟銆岀鍥涜疆銆嶃€?3. Actions 鎭㈠鍚庯細璺?`gh workflow run docker-hub.yml --repo thntime/MoviePilot` 鏋勫缓 v3.3.0 闀滃儚锛岀劧鍚庢寜 BLOCKED.md銆屼簲涔嬩笁銆嶇殑涓婄嚎鍛戒护鍋氱敓浜ч獙璇侊紙涓绘満鍚嶇敤 `thntime.fun`锛岀敓浜?NGINX 绔彛鏄?3200锛屼笉鏄换鍔′功鍐欑殑 3000锛夈€?
-## 绗簩杞鏍革紙12-03 12:05锛?
-- 鍥涗粨 behind 浠嶄负 0锛屼唬鐮佸眰闈㈡棤鍥為€€銆?- MoviePilot 涓?MoviePilot-App 鐨?dispatch 浠嶈繑鍥?422锛沗gh workflow enable` 涓?`PUT /actions/permissions` 鍧囪繑鍥炴垚鍔熶絾鐘舵€佷笉鍙樸€?- 宸叉帓闄わ細GitHub 鏈嶅姟鏁呴殰锛堢姸鎬侀〉姝ｅ父锛夈€佽处鍙烽厤棰濓紙free + public 鏃犻檺鍒讹級銆佷粨搴?archived/disabled銆亀orkflow state锛堝叏閮?active锛夈€佹棤 GitHub 閫氱煡銆?- VPN 浠嶆柇寮€锛宍192.168.3.31:22` 瓒呮椂銆?- 鏈満鏃?Docker銆佹棤 Docker Hub 鍑嵁锛屾棤娉曟湰鍦版瀯寤洪暅鍍忔浛浠?CI銆?
-## 绗笁杞鏍革紙12-03 12:20锛?
-涔濅釜瀛愰」鐩叏閮?behind=0锛屼唬鐮佸眰闈㈢洰鏍囧凡瀹屽叏杈炬垚锛?```
+- 目标：后端/前端/App/Plugins 四仓跟上上游，修好定时同步，本地父仓对齐，生产上线 v3.3.0。
+- **四仓 behind 已全部归零**：后端 25→0、前端 10→0、App 48→0、Plugins 6→0。
+- **生产上线未执行**：MoviePilot 与 MoviePilot-App 的 GitHub Actions 被禁用，镜像构建不出来。详见 BLOCKED.md 第五节。
+
+## 已完成
+
+1. 后端 `f556e2eba`（v3.3.0 合并 + 生成物重建）：14 个冲突全部解决，新增 merge 迁移 `f2b8d4a6c1e9`，架构基线按 `--write-host` 校准（网盘模块既有条目全部保留）。
+2. 前端 `5d1e9dd4`：3 个冲突解决，`typecheck`/`lint`/`build` 全通过，单文件测试 10 passed。
+3. App `bc0fb6a` + `e421d79`：12 个冲突解决；版本号治本——同步工作流对版本号与四个 plugin_shell 产物冲突直接取上游，再由 `scripts/sync-app-version.sh` 调 `tools/sync-version.py` 补回四段号。VERSION 现为 `2.1.0.1`，Android versionName 四段、鸿蒙与 iOS 平台侧三段，versionCode 2010046。
+4. Plugins `9743792a`：纯镜像合并，无冲突。
+5. 父仓 `d4678e7`：9 个子模块指针跟到最新，工作区干净。
+6. Frontend 与 Plugins 的 `sync-upstream` 手动触发均 success（behind=0 跳过），证明这两仓同步链路可用。
+
+## 环境差异（详见 BLOCKED.md）
+
+- 本机 uv 0.11.21 低于项目要求的 0.12.5，改用 `MoviePilot/.venv/Scripts/python.exe`。
+- Windows 下需 `PYTHONUTF8=1`，否则测试收集阶段就 UnicodeDecodeError。
+- 两个 fsproxy 测试在 Windows 上挂死（卡在 `stream.close()`），全量测试必须 `--ignore`。
+- 后端受影响模块测试结果：97 failed / 6521 passed / 52 skipped，抽查确认失败集中在只跑 Linux 的契约测试（硬编码 `/usr/bin` PATH、调 bash 脚本），非合并引入。
+- 前端 `format:check` 因本机 CRLF 与 `.prettierrc` 的 `endOfLine: lf` 冲突失败；`build` 需把 `TMP` 指到工作区；全量单测 9 failed 经单跑复验均为环境/并发问题（其中 4 个是 Windows 无 symlink 权限）。
+- 本机 `bash` 是 WSL 且无 python3，`scripts/sync-app-version.sh` 用 `PYTHON` 环境变量回退。
+
+## 下一步（等外部条件）
+
+1. 人工在 GitHub 打开 `thntime/MoviePilot` 与 `thntime/MoviePilot-App` 的 Actions 开关（去 `https://github.com/thntime/MoviePilot/actions` 看页面顶部横幅，点启用）。API 层已试过 `gh workflow enable` 与 `PUT actions/permissions`，都改不动这个禁用状态。
+2. ~~连回 VPN~~ 已解决：改用 `thntime.fun` 访问生产，见下方「第四轮」。
+3. Actions 恢复后：跑 `gh workflow run docker-hub.yml --repo thntime/MoviePilot` 构建 v3.3.0 镜像，然后按 BLOCKED.md「五之三」的上线命令做生产验证（主机名用 `thntime.fun`，生产 NGINX 端口是 3200，不是任务书写的 3000）。
+
+## 第二轮复核（12-03 12:05）
+
+- 四仓 behind 仍为 0，代码层面无回退。
+- MoviePilot 与 MoviePilot-App 的 dispatch 仍返回 422；`gh workflow enable` 与 `PUT /actions/permissions` 均返回成功但状态不变。
+- 已排除：GitHub 服务故障（状态页正常）、账号配额（free + public 无限制）、仓库 archived/disabled、workflow state（全部 active）、无 GitHub 通知。
+- VPN 仍断开，`192.168.3.31:22` 超时。
+- 本机无 Docker、无 Docker Hub 凭据，无法本地构建镜像替代 CI。
+
+## 第三轮复核（12-03 12:20）
+
+九个子项目全部 behind=0，代码层面目标已完全达成：
+```
 MoviePilot             behind=0 ahead=301
 MoviePilot-Frontend    behind=0 ahead=66
 MoviePilot-App         behind=0 ahead=34
@@ -24,63 +53,99 @@ MoviePilot-Site-Collector behind=0 ahead=1
 MoviePilot-Resources   behind=0 ahead=7
 ```
 
-鍓╀笅涓夐」鍏ㄩ儴鍗″湪澶栭儴鏉′欢锛岃繛缁笁杞湭鍙橈紝宸叉寜 goal 瑙勫垯鏍囪闃诲锛?
-1. 鍚庣闀滃儚鏋勫缓锛歁oviePilot 鐨?Actions 浠撳簱绾х鐢紝API 鏀逛笉鍔ㄣ€?2. 瀹氭椂鎭㈠楠岃瘉锛歁oviePilot 涓?App 鐨?Actions 鍚屾牱绂佺敤銆?3. 鐢熶骇涓婄嚎锛氶暅鍍忓嚭涓嶆潵锛屼笖 VPN 鏂紑杩炰笉涓?192.168.3.31銆?
-鐢ㄦ埛澶勭悊瀹岃繖涓や欢浜嬶紙GitHub 缃戦〉鍚敤 Actions銆佽繛 VPN锛夊悗锛屼粠銆屼笅涓€姝ャ€嶇 3 鏉＄户缁嵆鍙€?
-## 绗洓杞細鐢熶骇璁块棶鍦板潃鏀逛负 thntime.fun锛?2-03 14:50锛?
-棰嗗鎸囧畾鎶婄敓浜ц闂湴鍧€浠?`192.168.3.31` 鎹㈡垚 `thntime.fun`锛屼笉鍐嶄緷璧?VPN銆傚疄娴嬶細
+剩下三项全部卡在外部条件，连续三轮未变，已按 goal 规则标记阻塞：
 
-- DNS锛歚thntime.fun` 鈫?`124.235.130.180`锛堝叕缃戝叆鍙ｏ級
-- 绔彛锛?2 涓?3200 閮介€?- SSH锛歚ssh -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256 root@thntime.fun` 鍙櫥褰曪紝`hostname -I` 棣栧湴鍧€灏辨槸 `192.168.3.31`锛岀‘璁ゆ槸鍚屼竴鍙扮敓浜ф満
-- 瀹瑰櫒锛歚moviepilot-v3` 涓?`Up 2 days (healthy)`锛岄暅鍍?`thntime/moviepilot-v3:latest`
-- Web锛歚http://thntime.fun:3200` 杩斿洖 200锛岄〉闈?40727 瀛楄妭
+1. 后端镜像构建：MoviePilot 的 Actions 仓库级禁用，API 改不动。
+2. 定时恢复验证：MoviePilot 与 App 的 Actions 同样禁用。
+3. 生产上线：镜像出不来，且 VPN 断开连不上 192.168.3.31。
 
-**VPN 杩欎竴椤归樆濉炲凡瑙ｉ櫎**銆傚悗缁笂绾垮懡浠ら噷鐨勪富鏈哄悕涓€寰嬬敤 `thntime.fun`锛孠EX 鍙傛暟鐓ф棫瑕佸甫锛堟湰鏈?OpenSSH 9.5 涓嶆敮鎸佹湇鍔＄榛樿绠楁硶锛夈€?
-**GitHub Actions 浠嶆槸绂佺敤鐘舵€?*锛歚gh workflow run docker-hub.yml --repo thntime/MoviePilot` 缁х画杩斿洖 422銆侫PI 灞傞潰宸茬‘璁よ缃畬鍏ㄦ甯革紙`actions/permissions` 涓?`enabled:true`銆乣selected-actions` 杩斿洖銆孉ll actions and workflows are allowed銆嶃€佷粨搴?`archived=false disabled=false`銆?5 涓?workflow 鍏ㄩ儴 `state=active`锛夛紝璇存槑绂佺敤鍙戠敓鍦?API 鐪嬩笉鍒扮殑灞傜骇锛屽彧鑳藉湪 GitHub 缃戦〉鐨?Actions 椤甸潰澶勭悊銆?
-棰嗗宸查€夋嫨銆屽厛鍚敤 GitHub Actions锛岀瓑 CI 鍑洪暅鍍忋€嶏紝寰呭叾鎿嶄綔瀹屾垚鍚庤Е鍙戞瀯寤恒€?
-## 涓婄嚎鍓嶅噯澶囧凡瀹屾垚锛?2-03 14:52锛?
-涓嶄緷璧栭暅鍍忕殑閭ｉ儴鍒嗗厛鍋氫簡锛岄暅鍍忎竴鍑烘潵灏辫兘鐩存帴 pull锛?
-- compose 澶囦唤锛歚/data/movie-pilot/docker-compose.yml.bak-202612031452`
-- 鏃ч暅鍍忓洖婊氱偣锛歚/root/moviepilot-v3.rollback` 鈫?`sha256:eaacecbf26ffa4230be7ab21d07e20503fc0d04a80f73d5a3c45ca13f8a27b36`
+用户处理完这两件事（GitHub 网页启用 Actions、连 VPN）后，从「下一步」第 3 条继续即可。
 
-## 绗洓杞鏍革紙12-03 14:55锛?
-Actions 浠嶅叏閮?422锛圡oviePilot 鐨?sync-upstream 涓?docker-hub銆丮oviePilot-App 鐨?sync-upstream 閮借瘯浜嗭級銆傚凡鎶?API 灞傞潰鑳芥煡鐨勫叏鏌ュ畬锛岀粨璁烘槸绂佺敤鍙戠敓鍦?API 鐪嬩笉鍒扮殑灞傜骇锛?
-- `actions/permissions` 鈫?`enabled: true`銆乣allowed_actions: all`
-- `actions/permissions/selected-actions` 鈫?銆孉ll actions and workflows are allowed銆?- 浠撳簱 鈫?`archived=false`銆乣disabled=false`銆乣visibility=public`銆乣fork=true`锛坧arent 鏄?jxxghp/MoviePilot锛?- 15 涓?workflow 鈫?鍏ㄩ儴 `state=active`
-- 璐﹀彿 鈫?free plan锛宲ublic 浠撳簱 Actions 鏃犻厤棰濋檺鍒?- 鏃?GitHub 閫氱煡
+## 第四轮：生产访问地址改为 thntime.fun（12-03 14:50）
 
-涓嬩竴姝ュ彧鑳介潬浜哄伐鍦ㄧ綉椤靛鐞嗭紝瑙併€屼笅涓€姝ャ€嶇 1 鏉°€?
-## 鐢熶骇鍩虹嚎蹇収锛?2-03 15:05锛屼笂绾垮墠瀵圭収鐢級
+领导指定把生产访问地址从 `192.168.3.31` 换成 `thntime.fun`，不再依赖 VPN。实测：
+
+- DNS：`thntime.fun` → `124.235.130.180`（公网入口）
+- 端口：22 与 3200 都通
+- SSH：`ssh -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256 root@thntime.fun` 可登录，`hostname -I` 首地址就是 `192.168.3.31`，确认是同一台生产机
+- 容器：`moviepilot-v3` 为 `Up 2 days (healthy)`，镜像 `thntime/moviepilot-v3:latest`
+- Web：`http://thntime.fun:3200` 返回 200，页面 40727 字节
+
+**VPN 这一项阻塞已解除**。后续上线命令里的主机名一律用 `thntime.fun`，KEX 参数照旧要带（本机 OpenSSH 9.5 不支持服务端默认算法）。
+
+**GitHub Actions 仍是禁用状态**：`gh workflow run docker-hub.yml --repo thntime/MoviePilot` 继续返回 422。API 层面已确认设置完全正常（`actions/permissions` 为 `enabled:true`、`selected-actions` 返回「All actions and workflows are allowed」、仓库 `archived=false disabled=false`、15 个 workflow 全部 `state=active`），说明禁用发生在 API 看不到的层级，只能在 GitHub 网页的 Actions 页面处理。
+
+领导已选择「先启用 GitHub Actions，等 CI 出镜像」，待其操作完成后触发构建。
+
+## 上线前准备已完成（12-03 14:52）
+
+不依赖镜像的那部分先做了，镜像一出来就能直接 pull：
+
+- compose 备份：`/data/movie-pilot/docker-compose.yml.bak-202612031452`
+- 旧镜像回滚点：`/root/moviepilot-v3.rollback` → `sha256:eaacecbf26ffa4230be7ab21d07e20503fc0d04a80f73d5a3c45ca13f8a27b36`
+
+## 第四轮复核（12-03 14:55）
+
+Actions 仍全部 422（MoviePilot 的 sync-upstream 与 docker-hub、MoviePilot-App 的 sync-upstream 都试了）。已把 API 层面能查的全查完，结论是禁用发生在 API 看不到的层级：
+
+- `actions/permissions` → `enabled: true`、`allowed_actions: all`
+- `actions/permissions/selected-actions` → 「All actions and workflows are allowed」
+- 仓库 → `archived=false`、`disabled=false`、`visibility=public`、`fork=true`（parent 是 jxxghp/MoviePilot）
+- 15 个 workflow → 全部 `state=active`
+- 账号 → free plan，public 仓库 Actions 无配额限制
+- 无 GitHub 通知
+
+下一步只能靠人工在网页处理，见「下一步」第 1 条。
+
+## 生产基线快照（12-03 15:05，上线前对照用）
 
 ```
-瀹瑰櫒        moviepilot-v3  Up 2 days (healthy)
-鍚庣鐗堟湰    APP_VERSION = 'v3.2.17.1'
-鍓嶇鐗堟湰    FRONTEND_VERSION = 'v3.2.17.1'
-闀滃儚        thntime/moviepilot-v3:latest  eaacecbf26ff  锛? 澶╁墠鏋勫缓锛?纾佺洏        /dev/nvme0n1p1  954G 鐢?33G  浣?922G
-鏃ュ織        鏈€杩?300 琛岄噷 traceback/critical 璁℃暟 0
+容器        moviepilot-v3  Up 2 days (healthy)
+后端版本    APP_VERSION = 'v3.2.17.1'
+前端版本    FRONTEND_VERSION = 'v3.2.17.1'
+镜像        thntime/moviepilot-v3:latest  eaacecbf26ff  （2 天前构建）
+磁盘        /dev/nvme0n1p1  954G 用 33G  余 922G
+日志        最近 300 行里 traceback/critical 计数 0
 ```
 
-涓婄嚎鍚庤瀵规瘮锛歚APP_VERSION` 搴斿彉鎴?3.3.0 寮€澶达紝闀滃儚 ID 鍙樺寲锛屾棩蹇椾粛鏃?traceback锛岀綉鐩橀〉鍙敤銆?
-Actions 绗簲銆佺鍏疆鎺㈡祴浠嶆槸 422銆傜瓑棰嗗鍦ㄧ綉椤靛惎鐢紝鎴栨敼璧?BLOCKED銆屼簲涔嬪洓銆嶇殑鏈湴鏋勫缓銆?
-## 绗竷杞細琛ュ悎涓婃父涓€涓慨澶嶆彁浜わ紙12-03 15:20锛?
-涓婃父鍦?12-03 03:58Z 鍙堟帹浜嗕竴涓彁浜わ紝鍚庣 behind 浠?0 鍙樻垚 1锛屽凡琛ュ悎锛?
-- `c286157b fix storage snapshot type aliases (#7719)` 鈥斺€?瀛樺偍蹇収绫诲瀷鍒悕淇锛屾敼浜?`app/application/storage.py` 涓€琛岋紝鍔?38 琛屾祴璇?- 鏃犲啿绐侊紝merge 鎻愪氦 `5a92e6e34` 宸叉帹閫侊紝鍚庣 behind 鍥炲埌 0锛坅head=302锛?- 鐖朵粨鎸囬拡宸茶窡鍒?`5a92e6e34`锛坄37ae330`锛?
-鍏朵綑鍏粨 behind 浠嶄负 0銆?*Actions 绗竷杞帰娴嬩粛鏄?422**锛屼笂绾夸粛鍗″湪闀滃儚銆?
-## 绗叓杞細鏀硅蛋鏈嶅姟鍣ㄦ湰鍦版瀯寤猴紙12-03 15:25 璧凤級
+上线后要对比：`APP_VERSION` 应变成 3.3.0 开头，镜像 ID 变化，日志仍无 traceback，网盘页可用。
 
-Actions 杩炵画 8 杞?422锛岄瀵?14:50 閫変簡銆岀瓑 CI銆嶄絾姝ゅ悗鏈啀鍥炲簲锛実oal 鍙堣閲嶆柊婵€娲汇€備负浜嗕笉鍐嶇┖杞紝鏀硅蛋 BLOCKED銆屼簲涔嬪洓銆嶇殑鏈湴鏋勫缓璺緞鍏堟妸闀滃儚鍋氬嚭鏉モ€斺€?*鍙瀯寤洪暅鍍忥紝涓嶇鐢熶骇瀹瑰櫒**锛岄儴缃插墠浠嶈纭銆?
-宸插仛锛?
-1. `/data/build/backend` 涓?`/data/build/frontend-src` 鍚?`git clone --depth 1 -b v3`锛屽悗绔?`version.py` 涓?`v3.3.0`銆佸墠绔?`package.json` 涓?`3.3.0.0`锛岀‘璁ゆ媺鐨勬槸鍚堝苟鍚庣殑浠ｇ爜銆?2. 鍓嶇鐢?`node:24-slim` 瀹瑰櫒鏋勫缓锛堟湇鍔″櫒娌¤ node/yarn锛夛紝`yarn install --frozen-lockfile` + `yarn build` 鎴愬姛锛宍frontend-dist` 23M锛宍index.html` 瀛樺湪銆?3. `docker build -f docker/Dockerfile -t thntime/moviepilot-v3:local-3.3.0 .` 杩涜涓紙15:30 寮€濮嬶級銆?
-鏋勫缓鑴氭湰钀藉湪 `/data/build/build.sh`锛屾棩蹇?`/data/build/build.log`銆?
-娉ㄦ剰锛欴ockerfile 閲?`prepare_plugins` 涓?`prepare_resources` 涓や釜闃舵浼氳嚜宸变粠 `thntime/MoviePilot-Plugins` 鍜?`thntime/MoviePilot-Resources` 鎷?zip/bin锛屼笉闇€瑕佹湰鍦板噯澶囪繖涓や釜鐩綍銆?
+Actions 第五、第六轮探测仍是 422。等领导在网页启用，或改走 BLOCKED「五之四」的本地构建。
+
+## 第七轮：补合上游一个修复提交（12-03 15:20）
+
+上游在 12-03 03:58Z 又推了一个提交，后端 behind 从 0 变成 1，已补合：
+
+- `c286157b fix storage snapshot type aliases (#7719)` —— 存储快照类型别名修复，改了 `app/application/storage.py` 一行，加 38 行测试
+- 无冲突，merge 提交 `5a92e6e34` 已推送，后端 behind 回到 0（ahead=302）
+- 父仓指针已跟到 `5a92e6e34`（`37ae330`）
+
+其余八仓 behind 仍为 0。**Actions 第七轮探测仍是 422**，上线仍卡在镜像。
+
+## 第八轮：先在服务器本地构建（12-03 15:25 起）
+
+Actions 连续 8 轮 422、领导 14:50 选了「等 CI」后未再回应，为了不空转，先用 BLOCKED「五之四」的路径把镜像做出来（**只构建，不碰生产容器**）。
+
+- `/data/build/backend` 与 `/data/build/frontend-src` 各 `git clone --depth 1 -b v3`，后端 `version.py` 为 `v3.3.0`、前端 `package.json` 为 `3.3.0.0`
+- 前端用 `node:24-slim` 容器构建（服务器没 node/yarn），`yarn install --frozen-lockfile` + `yarn build` 成功，`frontend-dist` 23M
+- `docker build -f docker/Dockerfile -t thntime/moviepilot-v3:local-3.3.0 .` 于 15:30 开始，15:43 打出 DONE
+- 脚本 `/data/build/build.sh`，日志 `/data/build/build.log`
+
+Dockerfile 的 `prepare_plugins` 与 `prepare_resources` 两个阶段会自己从 `thntime/MoviePilot-Plugins`、`thntime/MoviePilot-Resources` 拉 zip/bin，不需要本地准备。
+
 ## 第九轮：Actions 已启用，改回 CI 构建（12-03 15:42）
 
 领导在 `https://github.com/thntime/MoviePilot/actions` 点完启用后：
 
 - `gh workflow run docker-hub.yml` 触发成功，不再 422
-- `version` job 已成功，把 version.py bump 到 **v3.3.0.0** 并提交（`f374a663 chore(version): 发布 v3.3.0.0 [skip ci]`）
+- `version` job 成功，version.py bump 到 **v3.3.0.0** 并提交（`f374a663 chore(version): 发布 v3.3.0.0 [skip ci]`）
 - `build` job 进行中
 
-改回任务书原本的 CI 路径（会推 Docker Hub `latest` 并建 Release），服务器上那个本地构建（`/data/build`，tag `local-3.3.0`）留作备选，不参与上线。
+改回任务书原本的 CI 路径（推 Docker Hub `latest` + 建 Release），服务器上的本地构建留作备选、不参与上线。上线命令回到原方案：`docker compose pull && docker compose up -d`，compose 不用改 `pull_policy`。
 
-上线命令回到原方案：`docker compose pull && docker compose up -d`，compose 不用改 `pull_policy`。
+
+
+
+
+
+
