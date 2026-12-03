@@ -38,3 +38,28 @@
 - VPN 仍断开，`192.168.3.31:22` 超时。
 - 本机无 Docker、无 Docker Hub 凭据，无法本地构建镜像替代 CI。
 
+## 第三轮复核（12-03 12:20）
+
+九个子项目全部 behind=0，代码层面目标已完全达成：
+
+```
+MoviePilot             behind=0 ahead=301
+MoviePilot-Frontend    behind=0 ahead=66
+MoviePilot-App         behind=0 ahead=34
+MoviePilot-Plugins     behind=0 ahead=2
+MoviePilot-Wiki        behind=0 ahead=10
+MoviePilot-Server      behind=0 ahead=4
+MoviePilot-Maintenance behind=0 ahead=1
+MoviePilot-Site-Collector behind=0 ahead=1
+MoviePilot-Resources   behind=0 ahead=7
+```
+
+剩下三项全部卡在外部条件，连续三轮未变，已按 goal 规则标记阻塞：
+
+1. 后端镜像构建：MoviePilot 的 Actions 仓库级禁用，API 改不动。
+2. 定时恢复验证：MoviePilot 与 App 的 Actions 同样禁用。
+3. 生产上线：镜像出不来，且 VPN 断开连不上 192.168.3.31。
+
+用户处理完这两件事（GitHub 网页启用 Actions、连 VPN）后，从「下一步」第 3 条继续即可。
+
+
