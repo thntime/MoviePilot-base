@@ -38,18 +38,36 @@
 - 本机也没有替代路径：没有安装 Docker，也没有 Docker Hub 凭据，无法在本地构建镜像推上去。
 - 需要人工：到 GitHub 仓库 Settings → Actions → General 检查并重新启用这两个仓库的 Actions（API 已确认改不动，只能在网页上处理）。
 
-## 五之二、第二个外部阻塞：VPN 断开
+## 五之二、VPN 阻塞已解除（12-03 14:50）
 
-12-03 12:00 起 `192.168.3.31:22` 连接超时（09:19 时还通）。即使镜像构建出来，也要等 VPN 恢复才能上线。
+领导把生产访问地址改成 `thntime.fun`（解析 124.235.130.180），22 与 3200 端口都通，SSH 可登录，`hostname -I` 首地址是 `192.168.3.31`，确认同一台机。**不再需要 VPN。**
 
-## 五之三、生产上线待执行的命令（条件满足后照此做）
+SSH 要带 KEX 参数（本机 OpenSSH 9.5 不支持服务端默认算法）：
+`ssh -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256 root@thntime.fun`
 
-前置：Actions 已启用且 `docker-hub.yml` 构建成功，VPN 已连。
+## 五之三、生产上线待执行的命令（镜像出来后照此做）
 
-1. 备份：`cd /data/movie-pilot`，把 `docker-compose.yml` 复制成 `.bak-$(date +%Y%m%d%H%M)`，把 `docker inspect moviepilot-v3 --format '{{.Image}}'` 记进 `/root/moviepilot-v3.rollback`。
-2. 升级：`docker compose pull`、`docker compose up -d`。
-3. 验收：`docker ps` 里 moviepilot-v3 为 Up；`docker exec moviepilot-v3 cat /app/app/common/__version__.py` 的 `APP_VERSION` 为 3.3.0 开头；`curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3200` 为 200（注意生产 NGINX 端口是 **3200**，任务书写的 3000 不对）；`docker logs --tail 100 moviepilot-v3` 无 Traceback；打开网盘页能列出一个平台的文件。
+前置：`docker-hub.yml` 构建成功。
+
+1. 备份（**已完成** 12-03 14:52）：`/data/movie-pilot/docker-compose.yml.bak-202612031452`，回滚点 `/root/moviepilot-v3.rollback` → `sha256:eaacecbf26ffa4230be7ab21d07e20503fc0d04a80f73d5a3c45ca13f8a27b36`。
+2. 升级：`cd /data/movie-pilot && docker compose pull && docker compose up -d`。
+3. 验收：`docker ps` 里 moviepilot-v3 为 Up；`docker exec moviepilot-v3 cat /app/app/common/__version__.py` 的 `APP_VERSION` 为 3.3.0 开头；`curl -s -o /dev/null -w "%{http_code}" http://thntime.fun:3200` 为 200（生产 NGINX 端口是 **3200**，任务书写的 3000 不对）；`docker logs --tail 100 moviepilot-v3` 无 Traceback；打开网盘页能列出一个平台的文件。
 4. 回滚：用备份 compose 或 `/root/moviepilot-v3.rollback` 里的旧 digest 重新 `up -d`。
+
+## 五之四、备选方案：服务器本地构建（未经授权，未执行）
+
+如果 GitHub Actions 长期不恢复，可以在生产机上直接构建。已实测服务器具备条件：4 核、31G 内存、922G 可用盘、git 2.47.3、docker 29.2.0、python3 3.13.5、能拉 `node:24-slim`、`/root/.docker/config.json` 有 index.docker.io 凭据。服务器没有 node/yarn，用 node 容器补。
+
+流程：
+
+1. `mkdir -p /data/build && cd /data/build`，`git clone --depth 1 -b v3 https://github.com/thntime/MoviePilot.git backend`，同样 clone `MoviePilot-Frontend` 到 `frontend-src`。
+2. 用 node 容器构建前端：`docker run --rm -v /data/build/frontend-src:/app -w /app node:24-slim bash -c "corepack enable && corepack prepare yarn@1.22.22 --activate && yarn install --frozen-lockfile --network-timeout 600000 && yarn build"`。
+3. `cp -a frontend-src/dist backend/frontend-dist`，删掉 `.gitkeep`。
+4. `docker build -f backend/docker/Dockerfile -t thntime/moviepilot-v3:local-3.3.0 backend`。
+5. 改 compose：`image` 指到新 tag，`pull_policy` 从 `always` 改成 `never`，再 `docker compose up -d`。
+
+风险：没有 CI 的版本号自动 bump（要手工决定 tag）、只有 amd64 单架构、不产生 GitHub Release、`pull_policy` 改动后要记得在 Actions 恢复时改回去。
+
 
 
 ## 六、后端全量测试的判定
