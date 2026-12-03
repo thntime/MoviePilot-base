@@ -112,6 +112,17 @@ Actions 仍全部 422（MoviePilot 的 sync-upstream 与 docker-hub、MoviePilot
 
 Actions 第五、第六轮探测仍是 422。等领导在网页启用，或改走 BLOCKED「五之四」的本地构建。
 
+## 第七轮：补合上游一个修复提交（12-03 15:20）
+
+上游在 12-03 03:58Z 又推了一个提交，后端 behind 从 0 变成 1，已补合：
+
+- `c286157b fix storage snapshot type aliases (#7719)` —— 存储快照类型别名修复，改了 `app/application/storage.py` 一行，加 38 行测试
+- 无冲突，merge 提交 `5a92e6e34` 已推送，后端 behind 回到 0（ahead=302）
+- 父仓指针已跟到 `5a92e6e34`（`37ae330`）
+
+其余八仓 behind 仍为 0。**Actions 第七轮探测仍是 422**，上线仍卡在镜像。
+
+
 
 
 
