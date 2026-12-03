@@ -26,9 +26,9 @@
 
 ## 下一步（等外部条件）
 
-1. 人工在 GitHub 打开 `thntime/MoviePilot` 与 `thntime/MoviePilot-App` 的 Actions 开关。API 层已试过 `gh workflow enable` 与 `PUT actions/permissions`，都改不动这个禁用状态。
-2. 连回 VPN（12-03 12:00 起 192.168.3.31:22 超时）。
-3. 两项恢复后：跑 `gh workflow run docker-hub.yml --repo thntime/MoviePilot` 构建 v3.3.0 镜像，然后按 BLOCKED.md「五之三」的上线命令做生产验证（生产 NGINX 端口是 3200，不是任务书写的 3000）。
+1. 人工在 GitHub 打开 `thntime/MoviePilot` 与 `thntime/MoviePilot-App` 的 Actions 开关（去 `https://github.com/thntime/MoviePilot/actions` 看页面顶部横幅，点启用）。API 层已试过 `gh workflow enable` 与 `PUT actions/permissions`，都改不动这个禁用状态。
+2. ~~连回 VPN~~ 已解决：改用 `thntime.fun` 访问生产，见下方「第四轮」。
+3. Actions 恢复后：跑 `gh workflow run docker-hub.yml --repo thntime/MoviePilot` 构建 v3.3.0 镜像，然后按 BLOCKED.md「五之三」的上线命令做生产验证（主机名用 `thntime.fun`，生产 NGINX 端口是 3200，不是任务书写的 3000）。
 
 ## 第二轮复核（12-03 12:05）
 
@@ -41,7 +41,6 @@
 ## 第三轮复核（12-03 12:20）
 
 九个子项目全部 behind=0，代码层面目标已完全达成：
-
 ```
 MoviePilot             behind=0 ahead=301
 MoviePilot-Frontend    behind=0 ahead=66
@@ -61,5 +60,22 @@ MoviePilot-Resources   behind=0 ahead=7
 3. 生产上线：镜像出不来，且 VPN 断开连不上 192.168.3.31。
 
 用户处理完这两件事（GitHub 网页启用 Actions、连 VPN）后，从「下一步」第 3 条继续即可。
+
+## 第四轮：生产访问地址改为 thntime.fun（12-03 14:50）
+
+领导指定把生产访问地址从 `192.168.3.31` 换成 `thntime.fun`，不再依赖 VPN。实测：
+
+- DNS：`thntime.fun` → `124.235.130.180`（公网入口）
+- 端口：22 与 3200 都通
+- SSH：`ssh -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256 root@thntime.fun` 可登录，`hostname -I` 首地址就是 `192.168.3.31`，确认是同一台生产机
+- 容器：`moviepilot-v3` 为 `Up 2 days (healthy)`，镜像 `thntime/moviepilot-v3:latest`
+- Web：`http://thntime.fun:3200` 返回 200，页面 40727 字节
+
+**VPN 这一项阻塞已解除**。后续上线命令里的主机名一律用 `thntime.fun`，KEX 参数照旧要带（本机 OpenSSH 9.5 不支持服务端默认算法）。
+
+**GitHub Actions 仍是禁用状态**：`gh workflow run docker-hub.yml --repo thntime/MoviePilot` 继续返回 422。API 层面已确认设置完全正常（`actions/permissions` 为 `enabled:true`、`selected-actions` 返回「All actions and workflows are allowed」、仓库 `archived=false disabled=false`、15 个 workflow 全部 `state=active`），说明禁用发生在 API 看不到的层级，只能在 GitHub 网页的 Actions 页面处理。
+
+领导已选择「先启用 GitHub Actions，等 CI 出镜像」，待其操作完成后触发构建。
+
 
 
