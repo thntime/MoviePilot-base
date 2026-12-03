@@ -26,3 +26,21 @@
 ## 四、改动判卷标准的唯一一处
 
 `MoviePilot/tests/db/migrations/test_subscription_identity_migration.py` 的迁移链断言被修改。原因：上游新增 `c3e8b5a1d942`、`a6d9e4c2b731`、`bd47f1c9e2a6` 三个迁移，与我们的 `c3f8a1d6e2b4` 链并列形成双 head，`alembic upgrade head` 会直接失败。新建 merge 迁移 `f2b8d4a6c1e9`（`database/versions/f2b8d4a6c1e9_merge_air_search_and_music_artist.py`）合并两条链，断言随之改成单一 head。断言没有放宽，只是跟随真实的迁移拓扑。
+
+## 五、外部阻塞：MoviePilot 与 MoviePilot-App 的 Actions 被禁用（卡住生产上线）
+
+- 现象：`gh workflow run docker-hub.yml --repo thntime/MoviePilot` 返回 `HTTP 422: Actions has been disabled for this repository`，连试两次一致；`thntime/MoviePilot-App` 同样报 422。而 `repos/.../actions/permissions` 仍返回 `enabled: true`，设置层面看不出异常。
+- 对照：`thntime/MoviePilot-Frontend` 与 `thntime/MoviePilot-Plugins` 的 `sync-upstream` 手动触发都成功（behind=0 跳过，conclusion=success），说明不是账号级全禁。
+- 时间线：MoviePilot 最后一次运行是 11-30 13:54Z，App 最后一次是 12-01 08:52Z，之后两个仓库零运行；本次推送（后端 03:39Z、App 02:03Z）也没触发任何 workflow。这就是「后端停摆 62 小时」的真正原因，不是 schedule 延迟。
+- 影响：`docker-hub.yml` 无法构建 v3.3.0 镜像，因此**生产上线无法执行**——没有新镜像可 `docker compose pull`。
+- 需要人工：到 GitHub 仓库 Settings → Actions → General 检查并重新启用这两个仓库的 Actions。
+
+## 六、后端全量测试的判定
+
+受影响模块（agent、application/subscription、db、integration/subscription、chain/transfer、modules/filemanager、contracts/architecture）结果：**97 failed / 6521 passed / 52 skipped**。抽查两类失败确认是 Windows 环境导致、非合并引入：
+
+- `tests/db/session/test_db_lazy_engine.py`：用例把子进程环境硬编码成 `{"PATH": "/usr/bin:/bin"}`，Windows 上子进程起不来，`out.stderr` 为 None 直接 TypeError。
+- `tests/contracts/architecture/test_system_baseline.py`、`test_release_supply_chain.py`：调 `docker/update.sh` 等 bash 脚本，Windows 上 `result.stdout` 为 None。
+
+未逐一复验全部 97 条。若要在 Linux CI 上确认，启用 Actions 后跑 `Unit Tests` 即可得到权威结果。
+

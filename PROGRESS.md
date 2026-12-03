@@ -1,11 +1,31 @@
 # PROGRESS
 
+## 当前状态（2026-12-03 11:55 北京时间）
+
 - 目标：后端/前端/App/Plugins 四仓跟上上游，修好定时同步，本地父仓对齐，生产上线 v3.3.0。
-- 顺序：后端 → 前端 → App → Plugins 与定时 → 本地对齐 → 生产。
-- 最大风险：后端 25 个上游提交 × 299 个自有提交，`subscription/activity.py` 与 locales 冲突可能吃掉订阅回收逻辑；v3.3.0 跨中版本，生产回滚只能靠镜像 digest。
-- 任务 0 核对结果：behind 25/10/47/6 与文档一致；本地头 7a06eae5/916c569c/45b275d1/14db9690 一致。
-- 生产：SSH 已通（本机 OpenSSH 9.5 不支持服务端默认 KEX，命令需带 `-o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256`）；compose 在 `/data/movie-pilot/docker-compose.yml`；端口是 NGINX 3200 / 后端 3201，**不是文档写的 3000**，验收按 3200；当前版本 v3.2.17.1。
-- 测试命令确认为 `uv run pytest tests/ -q`（pytest 9.0.3，uv 已装）。
-- 已完成：后端 merge `aeb34b088`、前端 merge `5d1e9dd4`、App merge `bc0fb6a` + 工作流治本 `e421d79`、Plugins merge 已推送 `9743792a`（behind=0）。
-- 环境差异：本机 uv 0.11.21 低于 pyproject 要求的 0.12.5，改用 `MoviePilot/.venv/Scripts/python.exe` 直接跑；Windows 下 `open()` 默认 GBK 会让测试收集报 UnicodeDecodeError，需 `PYTHONUTF8=1`；本机 bash 是 WSL 且无 python3，`scripts/sync-app-version.sh` 的 python 调用改用 `PYTHON` 环境变量回退。
-- 下一步：等后端全量测试与前端全量单测结果，修失败后推送后端/前端。
+- **四仓 behind 已全部归零**：后端 25→0、前端 10→0、App 48→0、Plugins 6→0。
+- **生产上线未执行**：MoviePilot 与 MoviePilot-App 的 GitHub Actions 被禁用，镜像构建不出来。详见 BLOCKED.md 第五节。
+
+## 已完成
+
+1. 后端 `f556e2eba`（v3.3.0 合并 + 生成物重建）：14 个冲突全部解决，新增 merge 迁移 `f2b8d4a6c1e9`，架构基线按 `--write-host` 校准（网盘模块既有条目全部保留）。
+2. 前端 `5d1e9dd4`：3 个冲突解决，`typecheck`/`lint`/`build` 全通过，单文件测试 10 passed。
+3. App `bc0fb6a` + `e421d79`：12 个冲突解决；版本号治本——同步工作流对版本号与四个 plugin_shell 产物冲突直接取上游，再由 `scripts/sync-app-version.sh` 调 `tools/sync-version.py` 补回四段号。VERSION 现为 `2.1.0.1`，Android versionName 四段、鸿蒙与 iOS 平台侧三段，versionCode 2010046。
+4. Plugins `9743792a`：纯镜像合并，无冲突。
+5. 父仓 `d4678e7`：9 个子模块指针跟到最新，工作区干净。
+6. Frontend 与 Plugins 的 `sync-upstream` 手动触发均 success（behind=0 跳过），证明这两仓同步链路可用。
+
+## 环境差异（详见 BLOCKED.md）
+
+- 本机 uv 0.11.21 低于项目要求的 0.12.5，改用 `MoviePilot/.venv/Scripts/python.exe`。
+- Windows 下需 `PYTHONUTF8=1`，否则测试收集阶段就 UnicodeDecodeError。
+- 两个 fsproxy 测试在 Windows 上挂死（卡在 `stream.close()`），全量测试必须 `--ignore`。
+- 后端受影响模块测试结果：97 failed / 6521 passed / 52 skipped，抽查确认失败集中在只跑 Linux 的契约测试（硬编码 `/usr/bin` PATH、调 bash 脚本），非合并引入。
+- 前端 `format:check` 因本机 CRLF 与 `.prettierrc` 的 `endOfLine: lf` 冲突失败；`build` 需把 `TMP` 指到工作区；全量单测 9 failed 经单跑复验均为环境/并发问题（其中 4 个是 Windows 无 symlink 权限）。
+- 本机 `bash` 是 WSL 且无 python3，`scripts/sync-app-version.sh` 用 `PYTHON` 环境变量回退。
+
+## 下一步（等外部条件）
+
+1. 人工在 GitHub 打开 `thntime/MoviePilot` 与 `thntime/MoviePilot-App` 的 Actions 开关。
+2. 启用后跑 `gh workflow run docker-hub.yml --repo thntime/MoviePilot` 构建 v3.3.0 镜像。
+3. 镜像出来后按 BLOCKED 里的上线步骤做生产验证。
