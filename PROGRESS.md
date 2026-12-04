@@ -181,3 +181,37 @@ CI 构建与上线全部跑通：
 
 
 
+
+## 2026-12-04 搜索消失修复 + 添加资源（goal round 1）
+
+### 任务 0 复现（红）
+- 根因一：`tests/chain/search/test_search_result_processing.py::test_parse_result_keeps_different_shares_with_same_title` 先红——同站点、同标题、同描述、不同 enclosure 的两条网盘候选走 `_parse_result` 只剩 1 条。
+- 根因二：`MetaInfo("无耻之徒（1-11季）S01E01-E12").cn_name == "无耻之徒（1"`，半角括号才是 `无耻之徒`。本机 venv 与生产容器都启用了 Rust 加速（`app.adapters.system.rust.status()` 为 available/enabled），Rust 输出同样是「无耻之徒（1」，所以只改 Python 分词器不够，这类标题必须分流到 Python 参考解析器。
+
+### 开工回执
+- 目标：两条静默丢弃都修掉，再补「添加资源」入口。
+- 顺序：名称识别与去重（影响面小、可单测）→ 后端接口 → 前端弹窗 → 上线验证。
+- 最大风险：标题分词是全站共用逻辑，可能影响整理/订阅识别；用 recognition 全量回归兜底。
+
+### 阶段一 完成
+- `app/domain/tokens.py`：全角括号（）、书名号《》加入词元分隔符。
+- `app/domain/meta/metavideo.py`：`__fix_name` 剥掉首尾书名号。
+- `app/domain/metainfo.py`：新增 `_FULL_WIDTH_NAME_BRACKET_RE`，含全角括号/书名号的标题强制走 Python 参考解析器（与 Season 目录年份分流同一先例）。
+- `app/chain/search/result.py`：去重键追加 `enclosure`/`page_url`，不同分享不再互相顶掉。
+- 回归：`pytest tests/domain/recognition tests/chain/search tests/modules/pansou tests/integration/torrent -q` → 816 passed。
+
+### 阶段二 完成（自定义资源）
+- 后端：`POST /api/v1/search/custom`（`app/api/endpoints/search.py`）与 `app/application/netdisk/custom.py`；鉴权沿用 verify_token，失败返回 400 + 中文原因。
+- 前端：`CustomResourceDialog.vue` 先解析后确认；`resource.vue` 头部「智能推荐」左侧入口（无结果也显示）、自定义资源置顶、AI 索引减偏移、重新搜索保留；`TorrentItem.vue` 自定义徽标；三语 locale。
+- 用例：`tests/api/search/test_search_custom.py`、`tests/application/netdisk/test_netdisk_custom.py`、`CustomResourceDialog.spec.ts`、resource.spec 新增 2 条、TorrentItem.spec 新增 2 条。
+
+### 验收证据
+- `pytest tests/chain/search tests/modules/pansou -q` → 147 passed（基线 146 + 新增去重用例）
+- `pytest tests/domain/recognition tests/chain/search tests/modules/pansou tests/integration/torrent -q` → 816 passed
+- 架构契约 `test_architecture_dependencies.py` + `test_search_architecture.py` → 114 passed
+- `pylint`（6 个改动后端文件）→ 10.00/10
+- `vitest run resource.spec.ts CustomResourceDialog.spec.ts TorrentItem.spec.ts` → 93 passed
+- `yarn lint` 通过，`vue-tsc --noEmit` 通过
+- 反向验证：把 `_duplicate_key` 的 unique 置空 → `test_parse_result_keeps_different_shares_with_same_title` FAILED；恢复后 147 passed。
+- 既有失败（非本次引入）：`tests/application/netdisk/test_transfer_content_verify.py::test_transfer_workflow_stops_on_reject` 在改动前后都失败（测试 lambda 不接受 storage_snapshot）。
+- 前端踩坑：VDialog 常驻挂载会让 `resource.spec.ts` 的 25% 离页用例在假定时器下超时，改为 `v-if` 按需挂载后恢复通过。
