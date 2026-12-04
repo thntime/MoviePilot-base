@@ -215,3 +215,7 @@ CI 构建与上线全部跑通：
 - 反向验证：把 `_duplicate_key` 的 unique 置空 → `test_parse_result_keeps_different_shares_with_same_title` FAILED；恢复后 147 passed。
 - 既有失败（非本次引入）：`tests/application/netdisk/test_transfer_content_verify.py::test_transfer_workflow_stops_on_reject` 在改动前后都失败（测试 lambda 不接受 storage_snapshot）。
 - 前端踩坑：VDialog 常驻挂载会让 `resource.spec.ts` 的 25% 离页用例在假定时器下超时，改为 `v-if` 按需挂载后恢复通过。
+
+### 当前状态（2026-12-04 10:30）
+- 代码与上线已完成，验收命令全部通过；只差生产页面点击验证（见 BLOCKED.md 最后一节）。
+- 生产：v3.3.0.1，容器 healthy，回滚点 docker-compose.yml.bak-20261204-1010 / 旧镜像 33fa28f3cc09。

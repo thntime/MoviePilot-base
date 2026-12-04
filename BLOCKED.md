@@ -79,3 +79,15 @@ SSH 要带 KEX 参数（本机 OpenSSH 9.5 不支持服务端默认算法）：
 
 未逐一复验全部 97 条。若要在 Linux CI 上确认，启用 Actions 后跑 `Unit Tests` 即可得到权威结果。
 
+
+## 2026-12-04 生产页面点击验证（goal round 3）
+
+- 卡点：完成条件 2 需要在 http://thntime.fun:3200 页面上点「添加资源」并粘贴分享链接，我拿不到登录态。
+- 试过：
+  1. browse 扩展（mcp browse status）连续三轮 paired-offline，Chrome 未连上，无法接管标签页。
+  2. 实例未配置固定 API Key / API Token（systemconfig 里 %API% 只命中 ScrapingSwitchs），无法用凭据调用 /api/v1/search/custom。
+  3. 生产容器内能验的都验了：v3.3.0.1 healthy、/health/ready 200、新路由未带凭据返回 401、前端包含 search/custom 与「添加资源」文案、容器内实测全角标题识别为「无耻之徒」、不同分享去重后都保留。
+- 需要：用户二选一
+  a. 打开装了 browse 扩展的 Chrome（配对后我接管并截图）；
+  b. 自己在页面上搜「无耻之徒」看是否多张卡，再点「添加资源」粘 https://pan.quark.cn/s/8de221138d08#/list/share/354101671c6241c2ae68f1180bae8b9a 确认出现「自定义」标记。
+- 不会做：为绕过登录在生产创建 API Key 或伪造 JWT。
