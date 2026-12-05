@@ -234,3 +234,35 @@ CI 构建与上线全部跑通：
 - 修复：`EpisodeForm` 增加 `seasons`，`episode_form` 汇总文件树全部季号，`_form_token` 跨季写 `S01-S11` 区间。
 - 顺带修复：PanSou 频道文案「资源名称：」前缀污染识别名（e84679005）；分享校验判失效/无法判定/校验异常三类丢弃补标题+链接留痕（51a8bf77f）；身份不匹配与集数范围不匹配补留痕（af5451eb7）。
 - 生产验证：v3.3.0.6 精确搜索无耻之徒 → 候选 97 · 保留 13（此前 7），目标分享「无耻之徒 1-11 S01-S11E01-E14 / plugin:yunso / 227.72 GB」在列表第 2 位；同时捞回 807.59GB 的 S01-S10 整包与 4 条 S01-S07 整包。截图 verify-shots/04-跨季整包修复后含目标分享.png。
+
+### 内容审核多选与批量删除（2026-12-06 00:10 开工回执）
+- 目标：内容审核列表加多选（全部状态）、批量整理（只对待处理行）、批量删除（两档：仅记录 / 记录+下载文件），删除弹窗复用 `TransferHistoryDeleteDialog` 只留两个按钮；后端 `/history/verify/delete` 改契约并支持删行；验证后推两仓、构建镜像、上线生产。
+- 顺序：任务 0 记基线 → 后端 TDD（仓储/接口/用例）→ 前端 TDD（视图/弹窗/三语 locale）→ 验证与反向验证 → 推仓上线 → 父仓指针。
+- 最大风险：`asyncio.to_thread` 计数变化会触发并发棘轮；前端全量基线本身红且不稳定，只能按「不新增失败文件」判定；本机 `yarn build` 因 Windows 临时文件权限失败，构建只能以 CI 为准。
+- 现有未提交改动（非本次）：后端 `search.py`、`custom.py`、`workflow.py`、两份 locale、`test_transfer_content_verify.py`、`PROGRESS.md` 共 7 处未提交改动，本次不碰、不提交。
+
+### 任务 0 基线（改动前，2026-12-05 23:20-23:55 实测）
+- 前端全量两次跑失败集合不同（不稳定），并集是这 7 个文件：`tests/config/plugin-sdk.spec.ts`、`tests/config/format-changed.spec.ts`、`tests/config/frontend-workflow.spec.ts`、`src/components/dialog/__tests__/WorkflowActionsDialog.spec.ts`、`src/views/reorganize/__tests__/TransferHistoryView.spec.ts`、`src/views/discover/__tests__/MediaDetailView.spec.ts`、`src/views/setting/__tests__/AccountSettingSystem.spec.ts`。
+- `TransferHistoryView.spec.ts` 单独跑：2 failed | 85 passed | 1 skipped，失败是两条桌面布局断言，改动前后一致。
+- 后端：`tests/api/history/test_transfer_verify_list.py` 11 passed；并发棘轮通过；pylint 10.00/10。
+- `yarn format:check` 全仓 91 文件报错，且本次改动的 6 个前端文件在 HEAD 上本来就不符合 prettier；按「不做全文件重排」处理，只保证新增代码风格与上下文一致。
+
+### 任务 1/2 完成（后端 2026-12-06 00:15，前端 00:32）
+- 后端：`POST /api/v1/history/verify/delete` 新增 `deletesrc` 查询参数，一律 200 返回 `{record, source:{status,message}}`；`deletesrc=false` 只删记录行，`true` 先按原有安全规则删下载副本再删行，删文件失败保留行。仓储协议/适配器/Oper 补 `delete`。
+- 前端：`ContentAuditView` 增加勾选列、表头全选（只覆盖当前页）、选中操作条（已选 N 条 / 批量整理 / 批量删除 / 取消选择）；单条与批量删除复用 `TransferHistoryDeleteDialog`，通过新增 `modes` 与 `i18nScope` 属性只显示两档并换用审核文案，媒体整理四档不受影响；三语 locale 各补 13 条文案。
+- 用例：后端 11 → 14 条（新增只删记录、文件已缺失、记录不存在 404）；前端 11 → 17 条（新增两档删除、单行勾选、全选、批量删除、失败保持选中、批量整理只处理待处理行）。
+
+### 验收证据（2026-12-06 00:35）
+- `pytest tests/api/history/test_transfer_verify_list.py -q` → 14 passed；`pytest tests/api/history tests/application/netdisk -q` → 237 passed。
+- `pylint`（5 个改动后端文件）→ 10.00/10。
+- 并发棘轮：本地工作区因**他人未提交的** `search.py`（`fastapi.concurrency` → `app.runtime.execution`）报「未登记的原生并发事实」；用 `git worktree` 在「HEAD + 本次改动」的干净树上跑 → 通过，说明本次没有新增并发事实。
+- 前端 `yarn lint`、`yarn typecheck` 退出码 0；`ContentAuditView.spec.ts` → 17 passed；`TransferHistoryView.spec.ts` → 2 failed | 85 passed（与基线一致）。
+- 反向验证：后端把 `if deletesrc` 临时改成 `if True` → `test_delete_record_only_keeps_download_file` FAILED（`assert 'deleted' == 'not_requested'`）；前端把 `deleteSrc` 临时写死 true → `opens the delete dialog with two options and deletes the record only` FAILED。两处均已改回并复跑通过。
+- 前端全量（改动后）：失败文件仍是 `plugin-sdk`、`format-changed`、`proxy-contract`、`UserProfile`、`TransferHistoryView`（同样 2 条布局断言）、`AccountSettingSystem`，与基线同批；`proxy-contract` 与 `UserProfile` 另在推送前基线提交 `7dbdbe8a` 的干净工作树上复跑，结果同为 3 failed | 1 passed，确认与本次改动无关。
+
+### 上线 v3.3.0.8 与真机发现（2026-12-06 00:52-01:10）
+- 提交：后端 `e9ac5a811`（落在远端 `a9af05dbb` 之上）、前端 `ea774794`（落在 `7dbdbe8a` 之上），均用临时 worktree 落在远端最新基线，未动本地他人未提交改动。CI：前端 build.yml 绿，后端 docker-hub.yml 绿（版本 0.8），生产 `docker compose pull && up -d` 后 healthy、首页 200、`APP_VERSION = v3.3.0.8`。
+- 真机验证发现真 bug：数据客户端默认把统一响应拆包成 `data`，envelope 模式才返回整包；`deleteOne` 按整包判断 `success`，生产上每次成功删除都被当成失败——记录确实删了，但选中项清不掉、还误报「删除失败」。前端用例跑在 envelope 模式，所以没拦住。
+- 修复：`deleteContentVerify` 统一归一成 `data` 形状，调用方只看 `record` 与 `source`；补 `src/api/__tests__/history.spec.ts` 两条用例锁住两种响应形状（envelope 与已拆包）。修复提交 `ce494bb7`，lint/typecheck/用例全绿。
+- 真机已验证：勾选两行 → 操作条「已选 2 条 / 批量整理 / 批量删除 / 取消选择」；点批量删除 → 弹窗只有「仅删除审核记录」「删除审核记录和下载文件」两个按钮；删除后记录总数从 240 降到 232（多次验证），数据库 reject 计数同步下降。
+- 生产现状备注：240 条待处理记录全部指向同一个已不存在的下载目录 `/media/downloads/国产剧/75df50e7495d/`（历史假分享循环留下的脏记录），正是这次多选批量删除要清的对象。
