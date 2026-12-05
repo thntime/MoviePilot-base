@@ -14,3 +14,7 @@
 /.comet/*
 !/.comet/config.yaml
 # <<< Comet managed project state <<<
+/verify-shots/
+/.artifacts/
+/tmp-*/
+/.tmp-*/
