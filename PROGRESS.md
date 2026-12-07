@@ -310,3 +310,21 @@ CI 构建与上线全部跑通：
 - 线上实测：3 个任务在跑，`dlspeed` 更新时间戳 age ≤1s（3.16 / 8.97 / 8.75 MB/s，合计约 21MB/s），说明速度上报不再停在旧值。
 - 父仓：main 21a5b4d 已推，子模块指针跟到 3e25f9a6b（后端）与 e598d9e8（前端）。
 - 回滚点：旧镜像 sha256:237763b0…，compose 备份 backups/docker-compose.yml.bak-20261207-151407。
+
+## 2026-12-07 喜人奇妙夜 S1/S2 下载完成后自动整理（goal 执行记录）
+
+- 开工回执：目标＝任务 1/2 下载完成后自动整理进 /media/tv/综艺/喜人奇妙夜 (2024)/Season 1|2 且不被误删；顺序＝任务0 核对→任务1 恢复下载→任务2 脚本+模拟测试→任务3 cron+dry-run→任务4 交付；最大风险＝脚本改任务 JSON 与 MoviePilot 并发写冲突、自动整理轮询抢先。
+- 任务 0 核对：任务 1（1282097e71d5f645）已是 downloading（progress 2.7%），无需再 start；任务 2（50fc2dd8c9e62f26）downloading；任务 3（X-喜人 6c6f5410555f53b2）已被删除（JSON 无记录、/media/downloads/电影/外语电影/fe6e916ec892 目录已清理），符合用户「先不下载」。媒体库 /media/tv 仍无「综艺」目录。
+- 任务 1：直接验收任务 1 state=downloading，未重复调用 start。
+- 任务 2：新建 `/data/movie-pilot/scripts/xi_ren_organize.py`（Python3 标准库，214 行），映射 1282097e71d5f645→Season 1、50fc2dd8c9e62f26→Season 2；state=completed 才处理；先稳定读+原子写把 state 改 transferred 阻止 MoviePilot 下载器整理轮询，再按 ^S\d{2}E(\d{2,3}) 重命名移动、无集号进 Extras；只 mv 不删；日志 `/data/movie-pilot/logs/xi_ren_organize.log`；状态文件 `/data/movie-pilot/config/xi_ren_organize_state.json`。任务书外新增 `--state-file` 参数（测试隔离用，避免测试污染生产状态）。
+- 模拟测试（/tmp/xi_ren_test，隔离 state）：正片 → `Season 1/喜人奇妙夜 - S01E01 - 第1期上：测试.mkv`；特辑 → `Season 1/Extras/特辑：测试花絮.mp4`；tasks.json state=transferred；.done 保留；日志 2 条移动记录；exit=0。
+- 反向验证：state 改回 downloading 重跑 → 输出「未完成（state=downloading），跳过」，媒体目录文件数 2→2 不变。
+- 任务 3：crontab 已装 `*/2 * * * * /usr/bin/python3 /data/movie-pilot/scripts/xi_ren_organize.py >> /data/movie-pilot/logs/xi_ren_organize.cron.log 2>&1`；生产 dry-run 输出两个任务「未完成」，exit=0，未创建 /media/tv/综艺。
+- 当前状态：脚本与 cron 就绪，等任务 1/2 下载完成自动整理；两任务仍在下载（2.79% / 1.82%）。
+
+### 2026-12-07 17:05 平台启用面板改为只列已启用平台（v3.3.1.1）
+- 前端：AccountSettingNetdisk.vue 的开关面板改为按已启用平台渲染（`switchPlatforms`），关掉即从面板移除；全部禁用时兜底展示全部，避免再也打不开；说明文案三语言同步。
+- 构建：workflow_dispatch 触发 Docker Hub Image → v3.3.1.1（0f4b0fd58）；前端 CI（Frontend Tests）通过。
+- 上线：生产已拉到 v3.3.1.1，healthy、3200 返回 200、0 traceback。
+- 真机核验（Chrome，生产域名）：平台启用面板只剩「夸克」一行；下载器配置弹窗「按平台覆盖」只剩夸克一行，限速提示为「单位 MB/s，作用于整个下载器」。
+- 回滚点：v3.3.1.0 镜像；compose 备份不变。
