@@ -302,3 +302,11 @@ CI 构建与上线全部跑通：
 - 后端：原工作树带着他人未提交改动不便 rebase，改为在 `origin/v3` 上开临时工作树重放同一提交（干净无冲突），从该工作树推送成功，canonical 提交 `5a8788412`（远端 v3 已含本次修复）。临时工作树已删除，原工作树与他人的改动未动。
 - 父仓：`main` 上提交 PROGRESS/BLOCKED 与子模块指针，未推（MoviePilot 指针指向本地 sha 6673eddd1，与远端 5a8788412 同内容，等常规同步流程再对齐）。
 - 遗留：Linux CI 上需确认 21 条 Windows 环境失败不出现（那是 os.pwrite 造成的本机现象）；上线仍需发版与部署。
+
+### 2026-12-07 15:20 上线 v3.3.1.0
+- CI：推 v3 后 Docker Hub Image 成功（5m24s），版本自动 bump 到 v3.3.1.0（3e25f9a6b），Pylint 通过。
+- 生产：`/data/movie-pilot` 先备份 compose，`docker compose pull && up -d`；容器 Up (healthy)、3200 返回 200、启动日志 0 traceback（仅有 3 条既有的「用户未认证，无法使用站点功能」，与本次改动无关）。
+- 镜像内核对：`app/modules/netdisk/engine.py` 含 `_RateLimiter.shared` 2 处；`frontend-src/dist` 含新文案「作用于整个下载器」。
+- 线上实测：3 个任务在跑，`dlspeed` 更新时间戳 age ≤1s（3.16 / 8.97 / 8.75 MB/s，合计约 21MB/s），说明速度上报不再停在旧值。
+- 父仓：main 21a5b4d 已推，子模块指针跟到 3e25f9a6b（后端）与 e598d9e8（前端）。
+- 回滚点：旧镜像 sha256:237763b0…，compose 备份 backups/docker-compose.yml.bak-20261207-151407。
