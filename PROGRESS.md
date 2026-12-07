@@ -286,3 +286,19 @@ CI 构建与上线全部跑通：
 - 插件：dispatch 同步成功，behind=0。
 - 上线：v3.3.0.13 已部署到生产（healthy、3200 返回 200、日志 0 traceback），回滚点 sha256:26226cf6...。
 - 清理：删除 4 个误提交的测试数据库，忽略规则入 .gitignore；生产 compose 备份收进 backups/。
+
+## 2026-12-07 网盘限速与速度上报修复 · 执行记录（14:17-14:45）
+- 开工回执：目标＝限速真全局生效 + 速度上报不再停旧值 + 平台开关在界面收起；顺序＝任务1→2→3→提交；最大风险＝速度采样与写库节拍耦合不易复现。
+- 基线更正：任务书写的「72 passed、1 failed」是 `-x` 提前停止的产物；真实基线 tests/modules/netdisk 为 227 收集、205 passed、22 failed（21 条是 Windows 缺 os.pwrite，1 条是我漏加 import 导致）。
+- 任务1：令牌桶提升为进程级单例（`_RateLimiter.shared`），ChunkedDownloader 与 HlsDownloader 共用；新增 4 条用例。反向验证：改回每文件实例后 3 文件各 1MB/s 合计仅 6.1s，用例变红；还原后全绿。
+- 任务2：速度采样与写库节流解耦（`_sample_task_speed`），个人盘已有文件下载补 dlspeed；新增 1 条用例。反向验证：退回旧行为后所有写库 dlspeed 均为 None，用例变红。
+- 任务3：`/netdisk/platforms` 按 enabled_platforms 过滤；配置页平台覆盖行按 NetdiskEnabledPlatforms 过滤；限速输入改 MB/s（内部仍存 KB/s，旧值自动换算）。新增后端 2 条、前端 2 条用例。
+- 结果：tests/modules/netdisk 234 收集、213 passed、21 failed（全部为 Windows 缺 os.pwrite 的环境问题，Linux CI 不受影响）、skip 0；pylint 五个改动文件 10.00/10；前端 typecheck 通过、eslint 0 警告、prettier 已格式化。
+- 提交：MoviePilot 6673eddd1、MoviePilot-Frontend ab2c3221；未改版本号、未动生产容器。
+- 遗留：上线仍需发版与部署；上线后建议用 dlspeed 与磁盘增长对比复核夸克 512×12 的真实吞吐。
+
+### 2026-12-07 14:55 推送收尾
+- 前端：变基到 origin/v3 后推送成功，`e598d9e8`（变基后弹窗用例 18 passed）。
+- 后端：原工作树带着他人未提交改动不便 rebase，改为在 `origin/v3` 上开临时工作树重放同一提交（干净无冲突），从该工作树推送成功，canonical 提交 `5a8788412`（远端 v3 已含本次修复）。临时工作树已删除，原工作树与他人的改动未动。
+- 父仓：`main` 上提交 PROGRESS/BLOCKED 与子模块指针，未推（MoviePilot 指针指向本地 sha 6673eddd1，与远端 5a8788412 同内容，等常规同步流程再对齐）。
+- 遗留：Linux CI 上需确认 21 条 Windows 环境失败不出现（那是 os.pwrite 造成的本机现象）；上线仍需发版与部署。

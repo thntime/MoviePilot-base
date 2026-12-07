@@ -91,3 +91,10 @@ SSH 要带 KEX 参数（本机 OpenSSH 9.5 不支持服务端默认算法）：
   a. 打开装了 browse 扩展的 Chrome（配对后我接管并截图）；
   b. 自己在页面上搜「无耻之徒」看是否多张卡，再点「添加资源」粘 https://pan.quark.cn/s/8de221138d08#/list/share/354101671c6241c2ae68f1180bae8b9a 确认出现「自定义」标记。
 - 不会做：为绕过登录在生产创建 API Key 或伪造 JWT。
+
+## 2026-12-07 网盘限速修复：后端推送被远端新提交挡住（待裁决）
+- 现象：`git push origin v3`（MoviePilot 子仓）被拒：远端 v3 已领先本地 39 个提交（含 upstream 合并）。
+- 未处置原因：本地 MoviePilot 工作树带着其他会话未提交的改动（search.py、custom.py、workflow.py、locales、docs、tests、dependency-baseline.json），rebase 需要移动它们，擅自 stash/rebase 可能丢他人工作，按「不自行协调」原则不动。
+- 已完成：本地提交 6673eddd1（v3 分支），内容与测试证据齐全，前端已推送 e598d9e8。
+- 需要裁决：是否先合入远端 39 个提交再推（本地改动需先提交或由原会话收尾），或把该提交单独推到新分支待合并。
+- 更新（14:55）：改用「在 origin/v3 上开临时工作树重放提交」的方式绕开脏工作树，后端已推送 5a8788412，本条受阻解除，无需裁决；父仓指针待常规同步流程对齐。
