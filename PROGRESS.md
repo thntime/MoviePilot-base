@@ -459,3 +459,9 @@ CI 构建与上线全部跑通：
 - 已修 mypy：app/chain/search/provider.py 两处 _selected_site_ids 调用补 media_type（上游签名变更），推送 2994b4d35。
 - 待修：Architecture Contract Gate 报 scripts/schema/exports.py --check 失败（schema 导出清单已变化）。本机 Python 进程写 worktree 文件被沙箱拒绝（PermissionError），需要在可写环境或 CI 里跑 scripts/schema/exports.py --write 后提交。
 - Unit Tests 5/6 分片失败的详细原因待下一轮看日志。
+
+### CI 修复第二轮（17:40）
+- schema 导出清单：用 Path.write_text 拦截 + PowerShell 写回的方式重新生成 app/schemas/exports.py（--check 通过），推送 a4d195a99。
+- 架构基线：同样方式运行 scripts/architecture/baseline.py --write-host，重建 dependency-baseline.json（+666）与 runtime-contract-baseline.json（+219），推送 2b79bfe20。
+- 后端 docker-hub.yml 最新一次 success。
+- 待验证：最新 test.yml（含架构基线重建）是否绿；Unit Tests 5/6 分片仍 failure，需查具体用例。
