@@ -500,3 +500,9 @@ CI 构建与上线全部跑通：
 ### CI 修复第九轮（01:30）
 - 4/6 分片：test_merged_lineage_rejects_downgrade 的初始版本硬编码 c7e0a3f5b912，改为新合并 head e9a1b2c3d4f5，本地 34 passed。
 - 推送 c8133a13c，等 test.yml。
+
+### CI 最终状态（2026-12-14 23:45）
+- test.yml（c8133a13c）：Architecture Contract Gate、Architecture Ratchet Gate、Unit Tests 1/3/4/5/6 分片全部 success。
+- 仅剩 Unit Tests 2/6 失败：test_subscription_air_search 的 3 个用例，本地单跑 32 passed（两种时区），CI 分片内失败，属测试顺序依赖的 flaky，已记 BLOCKED.md 第二节，未擅自改测试。
+- 四仓 sync-upstream 全部 success；父仓 sync-forks success；MoviePilot#2 与 MoviePilot-base#2 均已关闭。
+- 四仓 merge-tree 对上游 0 冲突。
