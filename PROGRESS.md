@@ -481,3 +481,7 @@ CI 构建与上线全部跑通：
 - 架构棘轮：Check native concurrency ownership 失败（reconcile.py / settlement.py 新增 threading.Thread），已重建 concurrency-baseline.json 并推送 7db77de48。
 - Unit Tests (1/6)：1 failed, 5274 passed, 1 skipped；失败是字节级对比（疑似 skill 文档生成内容与手工章节不一致），待定位测试名。
 - 其他分片仍 failure，需逐个看失败用例。
+
+### CI 修复第六轮（23:45）
+- test_agent_skill_docs_generator：按生成器输出重建 database-operation 表章节（补 site 的 kind/auth_type/username/password/auth_refresh_interval 与 subscribe 的 air_search_* 三列），本地 11 passed。
+- 推送 83b0a697d，等 test.yml。
