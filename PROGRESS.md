@@ -465,3 +465,9 @@ CI 构建与上线全部跑通：
 - 架构基线：同样方式运行 scripts/architecture/baseline.py --write-host，重建 dependency-baseline.json（+666）与 runtime-contract-baseline.json（+219），推送 2b79bfe20。
 - 后端 docker-hub.yml 最新一次 success。
 - 待验证：最新 test.yml（含架构基线重建）是否绿；Unit Tests 5/6 分片仍 failure，需查具体用例。
+
+### CI 修复第三轮（23:00）
+- 架构契约：重新生成 docs/architecture-overview.md（12,048 指标）与 skills/* 共 25 个技能文档。
+- 架构棘轮：ChunkedDownloader.run 复杂度 16 超限，把错误收口逻辑抽成 _resolve_download_error，复杂度回落到基线，complexity-baseline.json 已重建。
+- 本地网盘引擎测试 22 failed 均为 Windows 无 os.pwrite 的环境限制，与本次重构无关（CI 是 Linux）。
+- 推送 8f5cbab86，等 CI。
