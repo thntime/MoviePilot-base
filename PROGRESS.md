@@ -437,3 +437,25 @@ CI 构建与上线全部跑通：
 - 测试：迁移 4 passed；工具策略/转移/标题匹配/会话 150 passed；下载/历史/会话 66 passed。
 - 已推送 origin/v3：a6b0a4005..fc53d6b62（669 files，+64963/-5418）。
 - 任务 1 说明：三个仓库的 workflow_dispatch 都能触发（Actions 未被禁用），已各触发一次；schedule 是否恢复看下一轮。
+
+### 任务 3-7 完成（前端/App/Plugins/巡检/验证）
+- 前端：合并 upstream/v3（203 files），推送 c645049a；Report sync failure 的 issue 创建改为 REST（gh api），避开 GraphQL 权限报错。
+- App：合并 upstream/v2（677 files），推送 9ec4fe53；Kotlin 冲突 2 处手工合并。
+- Plugins：Already up to date（origin/main 已含上游 3a0d8f74），无需合并。
+- 4 个 sync-upstream workflow 升级：新增 scripts/sync/resolve_conflict_file.py（import 块/一侧为空/同名不同的函数类/JSON 键值 → 并集），剩余冲突开 issue 并把运行标记成功；Plugins 无 SYNC_TOKEN 时也转 issue 不失败。
+- 父仓 sync-forks.yml：MIRROR_REPOS 有 open 的 sync-upstream PR 时跳过落后告警。
+- 端到端验证：4 个仓库手动触发 sync-upstream 全部 success（MoviePilot 49251339179、Frontend 49251351921、App 49251360784、Plugins 49251373900）；父仓 sync-forks success（49251615359），父仓与 MoviePilot 的同步失败 issue 均已关闭。
+- 4 个仓库 git merge-tree 对上游均 0 冲突。
+- 反向验证：import 冲突自动合并 exit 0；同值冲突保留标记 exit 1。
+- 遗留：schedule 触发要等明天 cron 验证（GitHub 对 fork 的定时任务有延迟）。
+
+### 推送后 CI 状态（2026-12-14 17:20）
+- 前端 build.yml 失败：Publish Release 用 GITHUB_TOKEN 推 tag 被拒（refusing to allow a GitHub App to create or update workflow .github/workflows/sync-upstream.yml without workflows permission）。已用 PAT 补建 tag v3.3.4.0（指向 c645049a）并创建 release。下次同步不含 workflow 修改时不会再触发。
+- 后端 test.yml 失败：Architecture Contract Gate、Architecture Ratchet Gate、Unit Tests (1/6)(2/6)(3/6)(4/6)(5/6) 失败，(6/6) 通过。12-11 的 CI 同样是 failure，需下一轮确认既有失败与合并引入的架构基线漂移。
+- 后端 docker-hub.yml 仍在跑。
+- 待办：重新生成架构基线（scripts/architecture/baseline.py --write-host）并复查 Unit Tests 失败分片；确认 schedule 明天能自动触发。
+
+### 合并后 CI 修复（17:30）
+- 已修 mypy：app/chain/search/provider.py 两处 _selected_site_ids 调用补 media_type（上游签名变更），推送 2994b4d35。
+- 待修：Architecture Contract Gate 报 scripts/schema/exports.py --check 失败（schema 导出清单已变化）。本机 Python 进程写 worktree 文件被沙箱拒绝（PermissionError），需要在可写环境或 CI 里跑 scripts/schema/exports.py --write 后提交。
+- Unit Tests 5/6 分片失败的详细原因待下一轮看日志。
