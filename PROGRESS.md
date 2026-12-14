@@ -485,3 +485,9 @@ CI 构建与上线全部跑通：
 ### CI 修复第六轮（23:45）
 - test_agent_skill_docs_generator：按生成器输出重建 database-operation 表章节（补 site 的 kind/auth_type/username/password/auth_refresh_interval 与 subscribe 的 air_search_* 三列），本地 11 passed。
 - 推送 83b0a697d，等 test.yml。
+
+### CI 修复第七轮（00:50）
+- Ruff ratchet：修正 query.py 的 import 排序、test_agent_session_status.py 的重复导入，ruff check 通过。
+- 测试接口适配：test_netdisk_cov_api.py 的 _ensure mock 补 peak_bytes、test_netdisk_search_flow.py 的 indexers mock 补 media_type、test_database_migration_startup.py 的 merged head 改为 e9a1b2c3d4f5。
+- 推送 9e18c4666。
+- 受阻项：test_subscription_air_search 在 CI 分片 2/6 失败（本地单跑 32 passed，两种时区均通过），疑似测试顺序依赖，已记 BLOCKED.md 第二节。
