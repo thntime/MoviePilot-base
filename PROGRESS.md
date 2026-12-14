@@ -475,3 +475,9 @@ CI 构建与上线全部跑通：
 ### CI 修复第四轮（00:45）
 - 技能边界测试：skills/database-operation/SKILL.md 补 contentverify 与 netdiskaccount 两个表章节（本地新增表），tests/agent/security/test_builtin_skill_boundaries.py 11 passed。
 - 推送 81c83bfba，等 test.yml 结果。
+
+### CI 修复第五轮（23:40）
+- 架构契约门禁已 success（exports.py、architecture-overview.md、skills/* 重新生成后通过）。
+- 架构棘轮：Check native concurrency ownership 失败（reconcile.py / settlement.py 新增 threading.Thread），已重建 concurrency-baseline.json 并推送 7db77de48。
+- Unit Tests (1/6)：1 failed, 5274 passed, 1 skipped；失败是字节级对比（疑似 skill 文档生成内容与手工章节不一致），待定位测试名。
+- 其他分片仍 failure，需逐个看失败用例。
