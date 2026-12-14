@@ -491,3 +491,8 @@ CI 构建与上线全部跑通：
 - 测试接口适配：test_netdisk_cov_api.py 的 _ensure mock 补 peak_bytes、test_netdisk_search_flow.py 的 indexers mock 补 media_type、test_database_migration_startup.py 的 merged head 改为 e9a1b2c3d4f5。
 - 推送 9e18c4666。
 - 受阻项：test_subscription_air_search 在 CI 分片 2/6 失败（本地单跑 32 passed，两种时区均通过），疑似测试顺序依赖，已记 BLOCKED.md 第二节。
+
+### CI 修复第八轮（00:35）
+- 启动性能契约：按当前代码重建模块数（app.startup.lifecycle 661->678、app.factory 675->692、app.main 677->694），时间预算仍固定 3000ms 不放宽；推送 37494a002。
+- 最新一轮 test.yml：Unit Tests 1/6、3/6、5/6、6/6 success；2/6（air_search，已记 BLOCKED）、4/6 仍 failure，待查。
+- Architecture Contract Gate success；Architecture Ratchet Gate 只剩 startup performance（已修，待验证）。
