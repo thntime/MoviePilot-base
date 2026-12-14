@@ -496,3 +496,7 @@ CI 构建与上线全部跑通：
 - 启动性能契约：按当前代码重建模块数（app.startup.lifecycle 661->678、app.factory 675->692、app.main 677->694），时间预算仍固定 3000ms 不放宽；推送 37494a002。
 - 最新一轮 test.yml：Unit Tests 1/6、3/6、5/6、6/6 success；2/6（air_search，已记 BLOCKED）、4/6 仍 failure，待查。
 - Architecture Contract Gate success；Architecture Ratchet Gate 只剩 startup performance（已修，待验证）。
+
+### CI 修复第九轮（01:30）
+- 4/6 分片：test_merged_lineage_rejects_downgrade 的初始版本硬编码 c7e0a3f5b912，改为新合并 head e9a1b2c3d4f5，本地 34 passed。
+- 推送 c8133a13c，等 test.yml。
