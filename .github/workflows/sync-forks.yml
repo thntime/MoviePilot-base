@@ -74,6 +74,13 @@ jobs:
             echo "${repo}(${branch}): ${status}"
             behind=$(printf '%s' "${status}" | sed -n 's/.*behind=\([0-9]*\).*/\1/p')
             if [ "${behind}" != "0" ]; then
+              # 有 open 的 sync PR 时，落后属于等待人工处理，不重复告警。
+              pr=$(gh api "repos/${FORK_OWNER}/${repo}/pulls?state=open&per_page=100" \
+                --jq '[.[] | select(.head.ref == "sync-upstream")] | length')
+              if [ "${pr}" -gt 0 ]; then
+                echo "${repo}: 有 open 的 sync PR，跳过落后告警"
+                continue
+              fi
               printf -- '- `%s`（%s）没有跟上上游：%s；到 %s/%s/actions 查看「Sync Upstream」是否失败。\n' \
                 "${repo}" "${branch}" "${status}" "${FORK_OWNER}" "${repo}" >> "${report}"
             fi

@@ -328,3 +328,112 @@ CI 构建与上线全部跑通：
 - 上线：生产已拉到 v3.3.1.1，healthy、3200 返回 200、0 traceback。
 - 真机核验（Chrome，生产域名）：平台启用面板只剩「夸克」一行；下载器配置弹窗「按平台覆盖」只剩夸克一行，限速提示为「单位 MB/s，作用于整个下载器」。
 - 回滚点：v3.3.1.0 镜像；compose 备份不变。
+
+## 2026-12-07 综艺分享被当「集数不清晰」误杀修复（goal 执行记录）
+
+- 开工回执：目标＝综艺衍生内容不再拉低集号覆盖率，让「喜人奇妙夜」类分享通过质量门；顺序＝任务 0 基线→红用例→修复→反向验证→回归；最大风险＝非正片正则与集数形态判定被其它资源复用。
+- 任务 0：本机 uv 0.11.21 低于 pyproject 要求的 0.12.5，按工作区既有约定改用 `MoviePilot/.venv/Scripts/python.exe`（3.14.10）+ `PYTHONUTF8=1`；`pytest tests/domain/episode tests/application/netdisk -q` → 229 passed 基线。
+- 红：新增两条用例（84 / 137 个真实文件形态）修复前 2 failed，日志「集数不清晰，已丢弃（正片 82 个，可解析 60 个）」。
+- 修复一：`_NON_FEATURE_PATTERN` 扩综艺衍生词（纯享/陪看/专门陪你看/超前聚会/特辑/夜聊/惩罚室/先导/团建/未播/加更/彩蛋/展演/课间/聚会/密谋/抢先看/回顾/TOP5/毕业派对/游戏时间/特别企划）。
+- 修复二：新增 `_drop_period_extras`，分享里存在「第N期」主片时，只有日期、解析不出集号的视频按衍生处理（84 条里 6 个纯日期小剧场把覆盖率从 100% 拉到 78.57%，只靠词表过不了）。
+- 绿：`pytest ... -k variety` → 2 passed；`tests/domain/episode tests/application/netdisk` → 231 passed（229+2），skipped 0。
+- 反向验证：去掉衍生词表 → kept 60/96 ≠ 22，2 failed；去掉 `_drop_period_extras` → 84 条「正片 28 个，可解析 22 个」78.57%，2 failed；恢复后 2 passed。
+- 真实数据复核（生产 preview 拉的两条喜人奇妙夜分享）：84 条修复前 82 正片/60 可解析=73.17% 丢弃 → 修复后 22/22=100% 通过（series，11 集）；137 条修复前 137/96=70.07% 丢弃 → 修复后 22/22=100% 通过（series，11 集）。
+- 回归：`tests/modules/pansou tests/modules/cloudsaver tests/chain/search` → 8 failed / 207 passed，与改动前同一失败集合（平台启用集合相关，非本次引入）。
+- pylint：两个改动文件 10.00/10。
+- 改动范围：`app/application/netdisk/candidates.py`（+29）、`tests/application/netdisk/test_netdisk_quality_gate.py`（+96）；未提交、未部署、未碰生产容器。
+- 遗留：需发版上线后在生产复搜「喜人奇妙夜」确认结果数从 1 条上升；平台启用集合仍只有夸克，115/百度/迅雷等 147 条仍在候选池外（用户配置决策）。
+
+### 2026-12-07 23:15 纯日期命名的综艺分享按播出日期编号（v3.3.1.12）
+
+- 现象：`2024 喜人奇妙夜(Amazing Night)` 被判「正片 22 个，可解析 0 个」，整条分享丢弃。
+- 根因：文件名是「喜人奇妙夜20240628上/下.mp4」，只有 8 位播出日期，没有「第N期」也没有集号，`episode_numbers` 返回空，集号覆盖率 0。
+- 修复：新增 `_DATE_MARK` 与 `_dated_episodes`——所有正片都没有集号、都带同一年份的 8 位日期、且日期数 ≥3 时，按日期去重排序编号 1..N；`episode_form` 在覆盖率不足时用该编号兜底。
+- 真实数据验证（生产 preview 拉的 27 个文件 / 22 个视频）：修复前不通过；修复后通过，series，集号 1-11，标题改写 `S01E01-E11`。
+- 反向验证：去掉日期分支 → 新用例红，日志与生产一致「正片 22 个，可解析 0 个」。
+- 测试：`tests/domain/episode tests/application/netdisk` → 232 passed；pylint 10.00/10。
+- 提交 `03f416f53`，镜像 v3.3.1.12；生产已升级（healthy、Web 200、0 traceback、`_dated_episodes` 在容器内）。
+- 生产复搜「喜人奇妙夜」：PanSou 候选 20、保留 3（上一版是 18/2），结果 2 → 3 条。
+- 回滚点：旧镜像 `sha256:21bb2cb28d9f`，compose 备份 `backups/docker-compose.yml.bak-20261207-2325`。
+
+## 2026-12-07 21:30 平台启用面板隐藏 + 网盘账号页布局修复（v3.3.1.3）
+
+- 前端提交 `a054e449`（临时隐藏平台启用面板，`SHOW_PLATFORM_SWITCH = false`）与 `49eaa0ff`（控制台高度改实测：视口 - 卡片文档顶部 - 卡片头部 - 页脚 - 26，消除整页滚动与顶部空白），推送 v3。
+- 后端提交 `3f72a859f`（平台启用缺省值改为仅夸克）在 origin/v3 临时工作树重放为 `4e8500850` 后推送 v3，触发 Docker Hub Image。
+- CI：run 47826113108 成功（version + build），发布 v3.3.1.3。
+- 生产：`docker compose pull` 卡住后手动 `docker pull` 拉到 0f318d862b8e，`up -d` 重建；容器 healthy，APP_VERSION/FRONTEND_VERSION = v3.3.1.3，web 200。
+- 真机验证：平台启用卡片消失；`docScrollHeight = clientHeight = 1261`、滚轮 scrollY 保持 0（外层无滚动）；右侧详情 clientHeight 871 / scrollHeight 3825（仅内部滚动）。
+- 下载任务未受影响：任务 1 47.56%、任务 2 14.18%，均 downloading。
+- 回滚点：旧镜像 `68533aeed0e7`，compose 备份 `/data/movie-pilot/backups/docker-compose.yml.bak-20261207-*`。
+
+## 2026-12-08 10:49-11:00 下载慢调查（goal 执行记录，只读）
+
+- 开工回执：目标＝查清生产网盘下载为什么只有 3-4MB/s；顺序＝任务0 核对→并发证据→拆解→结论；最大风险＝运行时并发数与代码推算不一致，外部只能拿间接证据。
+- 任务 0 全部核对一致：netdisk-file 线程 1、打开 media 文件 1、吞吐 3.4-7MB/s 瞬时（平均 3.7）、夸克账号仅 12 号、版本 v3.3.1.12。
+- 结论 1：单文件 1.5-8MB/s 波动、平均 3.7MB/s 是 12 号夸克账号的正常水平。7 个文件严格串行（10:25-10:56），与 11-08 基准（单文件 3.8、三文件 11.26）一致。
+- 结论 2：任务内只并发 1 个文件，代码算出的是 12。pending=117、实例级 `max_tasks=12`、`_limit_workers_for_task` 不会压到 1，但实际只有 1 个 netdisk-file 线程、1 个打开的 mp4。**未定位**为什么运行时只创建 1 个工作线程；已排除 pending=1、max_tasks=1、账号空间、fd 上限、平台总并发上限、DNS/IPv6、线程池命名。
+- 结论 3：账号数量不是原因。历史 `user.db.bak-*` 里 14/15 号是 UC 账号（张小磊137/193），夸克始终只有 12 号；`netdisk_account_speeds.json` 的 14/15 是 UC 速度，与夸克无关。12-07 的 21MB/s 也是 12 号跑出来的，单任务 8.97MB/s 只能是任务内多文件并发。
+- 拆解：1 文件 × 3.7 = 3.7MB/s；并发 3 文件 ≈ 11.1MB/s；12-07 约 5-6 文件并发 ≈ 18-22MB/s。差距全部来自并发文件数。
+- 报告：`REPORT.md`（父仓根目录）。
+- 生产改动：无，全程只读。
+
+## 2026-12-09 10:05 滚动转存空间口径修复（goal 执行记录）
+
+- 开工回执：目标＝让 127.6GB 剩余空间装得下 83 文件/267GB 的任务，走滚动转存而不是整批降级直连；顺序＝任务0 核对→改 _ensure_space 口径→新建三用例→回归；最大风险＝峰值预算要沿 _download_one→resolve_file→_resolve_one→_ensure_space 四层传参，漏传一处就静默退回旧口径，测试会假绿。
+- 任务 0 已核对：tests/application/netdisk/{test_netdisk_capacity_policy,test_netdisk_resolve}.py → 30 passed；resolve.py:622 确为 required = int(file.size or 0) * max(int(concurrency or 1), 1)。
+
+### 2026-12-09 10:17 完成：滚动转存空间口径修复
+
+- 任务 1 完成。resolve.py：_required_bytes 与 _ensure_space 增加 peak_bytes 参数，大于 0 时按实际待转存文件求和，否则回退旧口径；_select_transfer_target、_resolve_one、esolve_file 逐层透传，esolve_file 另取实例属性兜底。
+- modules/netdisk/__init__.py：新增 _peak_transfer_bytes（取并发窗口内最大几个文件之和）；_limit_workers 由「最大单文件 × 并发」改成按大小降序贪心装包；_download_pending_files 算出预算后写入 esolver.peak_bytes。取链服务每任务一份实例，故用实例属性传递，不改取链签名，避免动测试替身。
+- 新建 tests/application/netdisk/test_netdisk_rolling_transfer.py，5 个用例全绿。
+- 反向验证：把 _ensure_space 强制走旧口径，用例 1 报 ssert False is True（allow 变 False，策略降级）；还原后 5 passed。
+- 回归：tests/application/netdisk 加 tests/modules/netdisk 共 21 failed / 445 passed。基线（stash 掉本次改动后实测）21 failed / 440 passed，失败集合完全一致，全部是 Windows 缺 os.pread 的既有环境失败，本次未新增失败，通过数 +5。
+- pylint：resolve.py、__init__.py、新测试文件均 10.00/10。
+- 判卷标准 test_netdisk_capacity_policy.py 零改动；test_ensure_space_uses_peak_concurrency 因 peak_bytes 缺省回退旧口径而原样通过。
+- 生产零改动：全程未 SSH、未重启容器、未改数据库。
+- 无受阻项。
+## 2026-12-09 11:02 清理网盘垃圾并上线 v3.3.2.0（goal 执行记录）
+
+### 一、清理夸克网盘垃圾（生产，已执行）
+
+- 盘点：根目录 48 项，其中 46 个是 mp_tr_ 前缀的临时转存目录，只有「我的视频」「来自：分享」是用户自己的。
+- 保留 1 个（mp_tr_1796713678276，任务 1282097e 正在使用），删除 45 个。
+- 结果：已用 88427550812 字节（82.35 GB）降到 3380651277 字节（3.15 GB），剩余空间 127.6 GB 升到 206.85 GB，释放 79.21 GB。
+- 45 个目录合计 85046899535 字节，占清理前已用空间的 96.2%，说明垃圾几乎全部来自未清理的转存残留。
+- 清理后根目录只剩 3 项：1 个在用的 mp_tr_、我的视频、来自：分享。
+
+### 二、上线 v3.3.2.0
+
+- 提交 44d8c9edb「fix(netdisk): 转存空间按实际待转文件求和，避免大文件任务整批降级直连」，只含 resolve.py、modules/netdisk/__init__.py、新增测试三个文件。
+- 推送前发现本地 v3 与 origin/v3 分叉（本地 6 个提交在远端都有同名对应），先备份 diff 再 reset --mixed 到 origin/v3，工作区改动保留。
+- CI：Docker Hub Image 成功（4m59s），Pylint 成功；镜像 digest sha256:68bb903788f68933d772a8ff05c0d599ea323f396e62ca62c28635259ffb94be，tag 为 3.3.2.0 与 latest（注意不带 v 前缀）。
+- Unit Tests 失败，原因是订阅窗口用例 teardown 触发真实出站（DNS api.themoviedb.org、movie-pilot.org）；查历史发现 12-07 的几次推送同样失败，属既有问题，与本次改动无关。
+- 生产部署：docker pull 拿到同 digest，docker compose up -d 重建，healthy，APP_VERSION 与 FRONTEND_VERSION 均为 v3.3.2.0，Web 返回 200，启动后 traceback 为 0。
+
+### 三、上线后实测（10 分钟采样）
+
+- 任务 1282097e 的 strategy 从 direct_fallback 变回 transfer，速度从 39.96 K/s 升到 6.55 至 68.79 MB/s，11 分钟平均约 55 MB/s。
+- 并发从 1 个文件 1 条 CDN 连接，变成 12 个 netdisk-file 线程、12 个 media 句柄、897 条 CDN 连接。
+- 进度 30.51% 升到 43.87%，11 分钟涨 13.36 个百分点，折合约 35.7 GB。
+- 滚动转存语义验证通过：网盘根目录全程稳定 12 个 mp_tr_ 目录（等于并发数），每个 1 个文件，合计 44.20 GB，不是把 83 个文件 267 GB 全转进去；已用空间在 41 至 46 GB 之间随转存清理循环波动。
+- 启动瞬间 10:49:36 至 10:49:51 有 10 条 DNS 解析失败（dl-pc-zb.pds.quark.cn / dl-pc-zb.drive.quark.cn），之后不再出现，属容器重启时 DNS 未就绪的抖动。
+
+### 四、回滚点
+
+- 旧镜像 sha256:b62be4358ad79ddfdc8f46758c31d03536738094b6c269edf4da5448b536381c（v3.3.1.12），本地仍在。
+---
+
+## 2026-12-14 同步修复任务（goal 轮次 1）
+
+- 理解的目标：让 4 个仓库（后端、前端、App、Plugins）的每日上游同步在没改代码时不再报错；冲突自动解决不了就开 PR 且运行成功；父仓巡检不再误报。
+- 顺序：任务 1 启用 Actions → 任务 2 后端合并 304 提交 → 任务 3 前端合并+修 issue → 任务 4 App/Plugins 合并 → 任务 5 升级 4 个 workflow 冲突处理 → 任务 6 父仓巡检 → 任务 7 端到端验证。
+- 最大风险：后端 16 个真冲突文件是自有功能与上游演进的邻接冲突，手工合并可能改错语义；合并后 CI 的 Unit Tests 有既有 DNS 出站失败，不能用全绿判定。
+- 基线（任务 0 核对通过）：后端最近 5 次同步全 failure（最新 2026-12-14T08:39:46Z）；issue thntime/MoviePilot#2 open；App pushed_at 2026-12-05T17:34:12Z。
+
+### 任务 2 完成（后端）
+- 在临时 worktree 合并 upstream/v3，26 个冲突文件全部解决：10 个生成物取上游，16 个真冲突手工合并（保留本地 episodes/enabled_platforms/allow_tools/内容校验 + 吸收上游 steering message/authorization/interaction_address）。
+- 新增 merge 迁移 database/versions/e9a1b2c3d4f5_merge_upstream_and_local_heads.py（down_revision = c7e0a3f5b912 + f2b8d4a6c1e9）。
+- 测试：迁移 4 passed；工具策略/转移/标题匹配/会话 150 passed；下载/历史/会话 66 passed。
+- 已推送 origin/v3：a6b0a4005..fc53d6b62（669 files，+64963/-5418）。
+- 任务 1 说明：三个仓库的 workflow_dispatch 都能触发（Actions 未被禁用），已各触发一次；schedule 是否恢复看下一轮。
