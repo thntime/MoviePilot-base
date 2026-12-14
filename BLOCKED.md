@@ -98,3 +98,12 @@ SSH 要带 KEX 参数（本机 OpenSSH 9.5 不支持服务端默认算法）：
 - 已完成：本地提交 6673eddd1（v3 分支），内容与测试证据齐全，前端已推送 e598d9e8。
 - 需要裁决：是否先合入远端 39 个提交再推（本地改动需先提交或由原会话收尾），或把该提交单独推到新分支待合并。
 - 更新（14:55）：改用「在 origin/v3 上开临时工作树重放提交」的方式绕开脏工作树，后端已推送 5a8788412，本条受阻解除，无需裁决；父仓指针待常规同步流程对齐。
+
+## 二、本次同步修复的受阻项（2026-12-14）
+
+### 1. test_subscription_air_search 在 CI 分片 2/6 失败，本地单跑通过
+
+- 现象：CI（Linux）	ests/integration/subscription/test_subscription_air_search.py 有 3 个用例失败（	est_window_closed_keeps_due_subscription_out_of_search、	est_downloaded_latest_episode_closes_window、	est_air_search_allowed_matrix[11:00-None-False]），断言 _load_search_subscriptions(...) == [] 实际返回了订阅，说明 MediaChain.recognize_media 的 monkeypatch 未生效。
+- 本地复跑（Windows，Asia/Shanghai 与 TZ=UTC 两种时区）均 32 passed，无法复现。
+- 判断：CI 用 pytest 分片（1/6–6/6）运行，该文件与其他测试同分片时可能被前置用例的副作用影响（测试顺序依赖），与本次合并的代码改动无关；同一测试在合并前的 CI 也失败过。
+- 待裁决：是否需要给该文件加进程级隔离或调整分片；这属于测试基础设施改动，超出本次「同步修复」的授权范围，未擅自修改。
