@@ -471,3 +471,7 @@ CI 构建与上线全部跑通：
 - 架构棘轮：ChunkedDownloader.run 复杂度 16 超限，把错误收口逻辑抽成 _resolve_download_error，复杂度回落到基线，complexity-baseline.json 已重建。
 - 本地网盘引擎测试 22 failed 均为 Windows 无 os.pwrite 的环境限制，与本次重构无关（CI 是 Linux）。
 - 推送 8f5cbab86，等 CI。
+
+### CI 修复第四轮（00:45）
+- 技能边界测试：skills/database-operation/SKILL.md 补 contentverify 与 netdiskaccount 两个表章节（本地新增表），tests/agent/security/test_builtin_skill_boundaries.py 11 passed。
+- 推送 81c83bfba，等 test.yml 结果。
